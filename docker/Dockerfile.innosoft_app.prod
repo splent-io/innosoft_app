@@ -36,7 +36,11 @@ RUN pip install --no-cache-dir --upgrade splent_cli
 RUN pip install --no-cache-dir ./splent_framework
 RUN pip install --no-cache-dir ./innosoft_app
 
-# Install all features from PyPI using the CLI
+# Install the features with pip, from PyPI. This is the ONLY place features are
+# installed in a production image: scripts/00_install_features.sh (pip install -e
+# against the local checkout) belongs to the dev entrypoint and never runs here.
+# A feature declared without a version becomes a bare package name, so pip picks
+# whatever PyPI serves rather than the code in the workspace.
 ENV SPLENT_APP=innosoft_app
 ENV WORKING_DIR=/workspace
 # The CLI's in-container detection keys on /.dockerenv, which the classic
@@ -45,6 +49,19 @@ ENV WORKING_DIR=/workspace
 # never reaches for a docker daemon mid-build.
 ENV SPLENT_CONTAINER=product
 RUN touch /.dockerenv
+# Which git forge the pins resolve against. A feature that is not on PyPI falls
+# back to a git+ install, and the URL for that is built from these. They are
+# empty by default, which keeps the historical github.com behaviour; product:build
+# forwards whatever the workspace has configured. No token travels into the image
+# on purpose, so the repositories the fallback reaches must be readable anonymously.
+ARG SPLENT_FORGE_HOST=""
+ARG SPLENT_FORGE_SSH_HOST=""
+ARG SPLENT_FORGE_SSH_PORT=""
+ARG SPLENT_FORGE_API=""
+ENV SPLENT_FORGE_HOST=${SPLENT_FORGE_HOST}
+ENV SPLENT_FORGE_SSH_HOST=${SPLENT_FORGE_SSH_HOST}
+ENV SPLENT_FORGE_SSH_PORT=${SPLENT_FORGE_SSH_PORT}
+ENV SPLENT_FORGE_API=${SPLENT_FORGE_API}
 RUN splent feature:pip-install
 
 # Compile frontend assets (if package.json exists)
