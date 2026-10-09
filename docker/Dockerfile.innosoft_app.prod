@@ -21,9 +21,17 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy product source + framework (if available locally)
+# Copy product source + framework (if available locally). The build context is
+# filtered by Dockerfile.innosoft_app.prod.dockerignore, which keeps the
+# docker/.env* files (credentials) out of the image product:release pushes.
 COPY innosoft_app/ innosoft_app/
 COPY splent_framework/ splent_framework/
+
+# Same protection for a builder that ignores that file (the classic builder,
+# DOCKER_BUILDKIT=0). Only the runtime stage is pushed, and it copies
+# /workspace from this stage, so the env files never reach a published image.
+RUN find innosoft_app/docker -maxdepth 1 -name '.env*' ! -name '*.example' \
+        \( -type f -o -type l \) -delete
 
 ENV PIP_ROOT_USER_ACTION=ignore
 
@@ -64,10 +72,12 @@ ENV SPLENT_FORGE_SSH_PORT=${SPLENT_FORGE_SSH_PORT}
 ENV SPLENT_FORGE_API=${SPLENT_FORGE_API}
 RUN splent feature:pip-install
 
-# Compile frontend assets (if package.json exists)
+# Compile frontend assets (if package.json exists), minified and without
+# source maps. feature:compile exits non-zero when a feature fails to compile,
+# which stops the build instead of shipping an image without its bundles.
 RUN if [ -f innosoft_app/package.json ]; then \
         cd innosoft_app && npm install --no-audit --no-fund && \
-        splent feature:compile && \
+        splent feature:compile --prod && \
         cd /workspace; \
     fi
 
