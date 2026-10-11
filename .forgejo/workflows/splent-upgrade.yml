@@ -60,15 +60,21 @@ jobs:
           git add pyproject.toml
           git commit -m "Upgrade the pinned features"
           git push --force "https://x-access-token:${FORGE_TOKEN}@git.splent.io/${GITHUB_REPOSITORY}.git" "$BRANCH"
+          # The pull request goes to the branch the repository calls its default.
+          export BASE=$(curl --silent -H "Authorization: token ${FORGE_TOKEN}" \
+            "https://git.splent.io/api/v1/repos/${GITHUB_REPOSITORY}" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin).get("default_branch") or "main")' \
+            || echo main)
           python3 - <<'PY' > pr.json
           import json
+          import os
           log = open("../upgrade.log", encoding="utf-8", errors="replace").read()
           body = (
               "The pinned features have newer releases that install together and "
               "keep the product valid in its line. Review the plan below, merge, "
               "and publish with splent product:release.\n\n```\n" + log[-60000:] + "\n```\n"
           )
-          print(json.dumps({"head": "splent/feature-upgrades", "base": "main",
+          print(json.dumps({"head": "splent/feature-upgrades", "base": os.environ.get("BASE") or "main",
                             "title": "Upgrade the pinned features", "body": body}))
           PY
           curl --silent --show-error --fail -X POST \
