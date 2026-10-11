@@ -8,7 +8,7 @@ x-required:
     set it in .env}
 services:
   innosoft_app_web_deploy:
-    image: ${SPLENT_IMAGE:-innosoft_app:0.0.1}
+    image: ${SPLENT_IMAGE:-git.splent.io/splent-io/innosoft_app:stable}
     container_name: innosoft_app_web_deploy
     env_file:
     - .env
@@ -37,12 +37,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 180s
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.innosoft_app.prod
-      args:
-        SPLENT_FORGE_HOST: git.splent.io
-        SPLENT_FORGE_SSH_PORT: '2223'
   innosoft_app_db_deploy:
     image: mariadb:11.4
     container_name: innosoft_app_db_deploy
