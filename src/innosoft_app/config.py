@@ -39,7 +39,10 @@ class _SiteConfig:
         {"network": "X", "href": "https://x.com/innosoftdays"},
         {"network": "YouTube", "href": "https://www.youtube.com/@innosoftdays"},
         {"network": "Twitch", "href": "https://www.twitch.tv/innosoftdays"},
-        {"network": "LinkedIn", "href": "https://www.linkedin.com/company/innosoft-days/"},
+        {
+            "network": "LinkedIn",
+            "href": "https://www.linkedin.com/company/innosoft-days/",
+        },
     ]
     SITE_LOGO = "img/innosoft-logo.png"
     # The headline moment (edition, dates, venue, countdown, registration)
@@ -52,10 +55,19 @@ class _SiteConfig:
     ]
     SITE_HIGHLIGHTS_TITLE = "¿Por qué asistir?"
     SITE_HIGHLIGHTS = [
-        {"title": "Charlas", "text": "Ponentes de referencia de la industria y la academia."},
+        {
+            "title": "Charlas",
+            "text": "Ponentes de referencia de la industria y la academia.",
+        },
         {"title": "Talleres", "text": "Aprende haciendo, con tecnologías punteras."},
-        {"title": "Competiciones", "text": "Retos, torneos y premios para todos los niveles."},
-        {"title": "Networking", "text": "Conoce a gente con tu misma pasión por el software."},
+        {
+            "title": "Competiciones",
+            "text": "Retos, torneos y premios para todos los niveles.",
+        },
+        {
+            "title": "Networking",
+            "text": "Conoce a gente con tu misma pasión por el software.",
+        },
     ]
     SITE_CTA = {
         "title": "¿Quieres participar?",
@@ -67,7 +79,6 @@ class _SiteConfig:
     # i18n: the language is product configuration read from the environment
     # (BABEL_DEFAULT_LOCALE / BABEL_SUPPORTED_LOCALES in [tool.splent.config]
     # of pyproject.toml), so it is not repeated here.
-
 
 
 class DevelopmentConfig(_SiteConfig, BaseDev):

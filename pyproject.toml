@@ -119,3 +119,8 @@ gunicorn = ">=23,<24"
 where = [
     "src",
 ]
+
+[tool.ruff]
+# migration/ holds the one-off scripts that rebuilt the old editions from the
+# web archive. They are the record of that import, not product code.
+extend-exclude = ["migration"]

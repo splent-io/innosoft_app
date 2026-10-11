@@ -369,7 +369,12 @@ from splent_io.splent_feature_survey.models import (  # noqa: E402
 )
 
 _FEEDBACK = os.path.join(
-    os.path.dirname(__file__), "..", "..", "migration", "innosoft_export", "feedback.json"
+    os.path.dirname(__file__),
+    "..",
+    "..",
+    "migration",
+    "innosoft_export",
+    "feedback.json",
 )
 
 
@@ -385,7 +390,9 @@ class SurveySeeder(BaseSeeder):
         survey = Survey(
             title="Cuestionario de calidad",
             slug="cuestionario-de-calidad",
-            intro="<p>" + page.get("intro", "Cuéntanos sobre tu experiencia en los InnoSoft Days.") + "</p>",
+            intro="<p>"
+            + page.get("intro", "Cuéntanos sobre tu experiencia en los InnoSoft Days.")
+            + "</p>",
             thank_you="<p>Gracias por tu opinión. Nos ayuda a mejorar cada edición.</p>",
             published=True,
         )
@@ -393,7 +400,15 @@ class SurveySeeder(BaseSeeder):
         questions = []
         for i, q in enumerate(data.get("questions_es", []), start=1):
             if q.get("type") == "likert_0_5":
-                qtype, options = "scale", {"min": 0, "max": 5, "min_label": "Nada de acuerdo", "max_label": "Muy de acuerdo"}
+                qtype, options = (
+                    "scale",
+                    {
+                        "min": 0,
+                        "max": 5,
+                        "min_label": "Nada de acuerdo",
+                        "max_label": "Muy de acuerdo",
+                    },
+                )
             else:
                 qtype, options = "textarea", {}
             questions.append(
