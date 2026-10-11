@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "innosoft_app"
-version = "0.1.0"
+version = "0.1.1"
 description = "innosoft_app is an app built with SPLENT (https://www.splent.io)"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -109,7 +109,7 @@ BABEL_SUPPORTED_LOCALES = "es,en"
 # product is built with; a bare version means exactly that version.
 [tool.splent.runtime]
 splent_framework = "1.18.2"
-splent_cli = "1.34.0"
+splent_cli = "1.34.1"
 gunicorn = ">=23,<24"
 
 [tool.setuptools.package-dir]

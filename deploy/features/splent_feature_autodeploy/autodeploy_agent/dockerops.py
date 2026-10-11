@@ -20,6 +20,7 @@ import json
 #: Label Compose writes with the image id it created the container from.
 #: Kept in step with the new image, or the next ``docker compose up`` would
 #: think the container is stale and recreate it for nothing.
+COMPOSE_LABEL_PREFIX = "com.docker.compose."
 COMPOSE_IMAGE_LABEL = "com.docker.compose.image"
 
 
@@ -203,13 +204,16 @@ def creation_spec(
     ]
     config["Env"] = image_env + own_env
 
-    # Labels: the container's (Compose's among them) minus those it only
-    # inherited from the old image. The new image brings its own.
+    # Labels: the container's minus those it only inherited from the old
+    # image, since the new image brings its own. Compose's are always the
+    # container's: an image built by `docker compose build` carries the same
+    # project and service labels, and without them Compose no longer owns
+    # the container and its next `up` fails on the name.
     old_labels = old_cfg.get("Labels") or {}
     labels = {
         key: value
         for key, value in (config.get("Labels") or {}).items()
-        if old_labels.get(key) != value
+        if key.startswith(COMPOSE_LABEL_PREFIX) or old_labels.get(key) != value
     }
     if COMPOSE_IMAGE_LABEL in labels and new_image_id:
         labels[COMPOSE_IMAGE_LABEL] = new_image_id

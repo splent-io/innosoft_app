@@ -21,48 +21,6 @@
         "routes": false
       }
     },
-    "splent_feature_settings": {
-      "entry": "splent_io/splent_feature_settings@v0.4.2",
-      "extensible": {
-        "services": [
-          "SettingsService"
-        ],
-        "templates": [
-          "settings/admin/feature.html",
-          "settings/admin/index.html",
-          "settings/index.html"
-        ],
-        "models": [
-          "Setting"
-        ],
-        "hooks": [
-          "layout.authenticated_sidebar"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_admin": {
-      "entry": "splent_io/splent_feature_admin@v1.6.0",
-      "extensible": {
-        "services": [
-          "AdminService"
-        ],
-        "templates": [
-          "admin/dashboard.html",
-          "admin/delete.html",
-          "admin/error.html",
-          "admin/form.html",
-          "admin/list.html"
-        ],
-        "models": [],
-        "hooks": [
-          "layout.authenticated_sidebar",
-          "layout.body_start",
-          "layout.head.css"
-        ],
-        "routes": true
-      }
-    },
     "splent_feature_nginx": {
       "entry": "splent_io/splent_feature_nginx@v1.2.0",
       "extensible": {
@@ -73,72 +31,6 @@
           "layout.authenticated_sidebar"
         ],
         "routes": false
-      }
-    },
-    "splent_feature_theme": {
-      "entry": "splent_io/splent_feature_theme@v0.13.2",
-      "extensible": {
-        "services": [],
-        "templates": [
-          "blocks/breadcrumb.html",
-          "blocks/hero.html",
-          "errors/404.html",
-          "errors/500.html",
-          "public_base.html",
-          "theme/admin/appearance.html",
-          "theme/admin/menus.html",
-          "theme/index.html"
-        ],
-        "models": [],
-        "hooks": [
-          "layout.authenticated_sidebar",
-          "layout.body_start",
-          "layout.footer",
-          "layout.head",
-          "layout.hero",
-          "layout.nav",
-          "layout.nav.end",
-          "layout.scripts"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_auth": {
-      "entry": "splent_io/splent_feature_auth@v1.19.3",
-      "extensible": {
-        "services": [
-          "AuthenticationService"
-        ],
-        "templates": [
-          "auth/admin/user_form.html",
-          "auth/admin/users.html",
-          "auth/login_form.html",
-          "auth/my_account.html",
-          "hooks/anonymous_sidebar_items.html",
-          "hooks/authenticated_sidebar_items.html",
-          "hooks/footer_login.html",
-          "hooks/my_account_sidebar_item.html",
-          "hooks/navbar_anonymous.html",
-          "hooks/navbar_authenticated.html",
-          "hooks/public_nav.html",
-          "hooks/users_sidebar_item.html"
-        ],
-        "models": [
-          "ThrottleFailure",
-          "User"
-        ],
-        "hooks": [
-          "admin.bar.context",
-          "auth.login.form_footer",
-          "layout.anonymous_sidebar",
-          "layout.authenticated_sidebar",
-          "layout.footer",
-          "layout.nav.end",
-          "layout.navbar.anonymous",
-          "layout.navbar.authenticated",
-          "layout.scripts"
-        ],
-        "routes": true
       }
     },
     "splent_feature_contact": {
@@ -510,7 +402,7 @@
       }
     },
     "splent_feature_autodeploy": {
-      "entry": "splent_io/splent_feature_autodeploy@v0.1.1",
+      "entry": "splent_io/splent_feature_autodeploy@v0.1.2",
       "extensible": {
         "services": [
           "AutodeployService"
@@ -522,6 +414,114 @@
         "models": [],
         "hooks": [
           "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_settings": {
+      "entry": "splent_io/splent_feature_settings@v0.4.3",
+      "extensible": {
+        "services": [
+          "SettingsService"
+        ],
+        "templates": [
+          "settings/admin/feature.html",
+          "settings/admin/index.html",
+          "settings/index.html"
+        ],
+        "models": [
+          "Setting"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_auth": {
+      "entry": "splent_io/splent_feature_auth@v1.19.4",
+      "extensible": {
+        "services": [
+          "AuthenticationService"
+        ],
+        "templates": [
+          "auth/admin/user_form.html",
+          "auth/admin/users.html",
+          "auth/login_form.html",
+          "auth/my_account.html",
+          "hooks/anonymous_sidebar_items.html",
+          "hooks/authenticated_sidebar_items.html",
+          "hooks/footer_login.html",
+          "hooks/my_account_sidebar_item.html",
+          "hooks/navbar_anonymous.html",
+          "hooks/navbar_authenticated.html",
+          "hooks/public_nav.html",
+          "hooks/users_sidebar_item.html"
+        ],
+        "models": [
+          "ThrottleFailure",
+          "User"
+        ],
+        "hooks": [
+          "admin.bar.context",
+          "auth.login.form_footer",
+          "layout.anonymous_sidebar",
+          "layout.authenticated_sidebar",
+          "layout.footer",
+          "layout.nav.end",
+          "layout.navbar.anonymous",
+          "layout.navbar.authenticated",
+          "layout.scripts"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_admin": {
+      "entry": "splent_io/splent_feature_admin@v1.6.1",
+      "extensible": {
+        "services": [
+          "AdminService"
+        ],
+        "templates": [
+          "admin/dashboard.html",
+          "admin/delete.html",
+          "admin/error.html",
+          "admin/form.html",
+          "admin/list.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar",
+          "layout.body_start",
+          "layout.head.css"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_theme": {
+      "entry": "splent_io/splent_feature_theme@v0.13.4",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "blocks/breadcrumb.html",
+          "blocks/hero.html",
+          "errors/404.html",
+          "errors/500.html",
+          "public_base.html",
+          "theme/admin/appearance.html",
+          "theme/admin/menus.html",
+          "theme/index.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar",
+          "layout.body_start",
+          "layout.footer",
+          "layout.head",
+          "layout.hero",
+          "layout.nav",
+          "layout.nav.end",
+          "layout.scripts"
         ],
         "routes": true
       }
