@@ -1,0 +1,530 @@
+{
+  "format": 1,
+  "features": {
+    "splent_feature_redis": {
+      "entry": "splent_io/splent_feature_redis@v1.5.7",
+      "extensible": {
+        "services": [],
+        "templates": [],
+        "models": [],
+        "hooks": [],
+        "routes": false
+      }
+    },
+    "splent_feature_session_redis": {
+      "entry": "splent_io/splent_feature_session_redis@v1.1.2",
+      "extensible": {
+        "services": [],
+        "templates": [],
+        "models": [],
+        "hooks": [],
+        "routes": false
+      }
+    },
+    "splent_feature_settings": {
+      "entry": "splent_io/splent_feature_settings@v0.4.2",
+      "extensible": {
+        "services": [
+          "SettingsService"
+        ],
+        "templates": [
+          "settings/admin/feature.html",
+          "settings/admin/index.html",
+          "settings/index.html"
+        ],
+        "models": [
+          "Setting"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_admin": {
+      "entry": "splent_io/splent_feature_admin@v1.6.0",
+      "extensible": {
+        "services": [
+          "AdminService"
+        ],
+        "templates": [
+          "admin/dashboard.html",
+          "admin/delete.html",
+          "admin/error.html",
+          "admin/form.html",
+          "admin/list.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar",
+          "layout.body_start",
+          "layout.head.css"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_nginx": {
+      "entry": "splent_io/splent_feature_nginx@v1.2.0",
+      "extensible": {
+        "services": [],
+        "templates": [],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": false
+      }
+    },
+    "splent_feature_theme": {
+      "entry": "splent_io/splent_feature_theme@v0.13.2",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "blocks/breadcrumb.html",
+          "blocks/hero.html",
+          "errors/404.html",
+          "errors/500.html",
+          "public_base.html",
+          "theme/admin/appearance.html",
+          "theme/admin/menus.html",
+          "theme/index.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar",
+          "layout.body_start",
+          "layout.footer",
+          "layout.head",
+          "layout.hero",
+          "layout.nav",
+          "layout.nav.end",
+          "layout.scripts"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_auth": {
+      "entry": "splent_io/splent_feature_auth@v1.19.3",
+      "extensible": {
+        "services": [
+          "AuthenticationService"
+        ],
+        "templates": [
+          "auth/admin/user_form.html",
+          "auth/admin/users.html",
+          "auth/login_form.html",
+          "auth/my_account.html",
+          "hooks/anonymous_sidebar_items.html",
+          "hooks/authenticated_sidebar_items.html",
+          "hooks/footer_login.html",
+          "hooks/my_account_sidebar_item.html",
+          "hooks/navbar_anonymous.html",
+          "hooks/navbar_authenticated.html",
+          "hooks/public_nav.html",
+          "hooks/users_sidebar_item.html"
+        ],
+        "models": [
+          "ThrottleFailure",
+          "User"
+        ],
+        "hooks": [
+          "admin.bar.context",
+          "auth.login.form_footer",
+          "layout.anonymous_sidebar",
+          "layout.authenticated_sidebar",
+          "layout.footer",
+          "layout.nav.end",
+          "layout.navbar.anonymous",
+          "layout.navbar.authenticated",
+          "layout.scripts"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_contact": {
+      "entry": "splent_io/splent_feature_contact@v0.2.1",
+      "extensible": {
+        "services": [
+          "ContactService"
+        ],
+        "templates": [
+          "contact/admin/list.html",
+          "contact/index.html"
+        ],
+        "models": [
+          "ContactMessage"
+        ],
+        "hooks": [
+          "contact.map",
+          "layout.authenticated_sidebar"
+        ],
+        "routes": false
+      }
+    },
+    "splent_feature_mail": {
+      "entry": "splent_io/splent_feature_mail@v1.4.4",
+      "extensible": {
+        "services": [
+          "MailService"
+        ],
+        "templates": [],
+        "models": [],
+        "hooks": [],
+        "routes": true
+      }
+    },
+    "splent_feature_cloudflare": {
+      "entry": "splent_io/splent_feature_cloudflare@v0.1.5",
+      "extensible": {
+        "services": [
+          "CaptchaService"
+        ],
+        "templates": [
+          "cloudflare/admin/settings.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": false
+      }
+    },
+    "splent_feature_events": {
+      "entry": "splent_io/splent_feature_events@v0.4.0",
+      "extensible": {
+        "services": [
+          "EventsService"
+        ],
+        "templates": [
+          "events/admin/form.html",
+          "events/admin/list.html",
+          "events/detail.html",
+          "events/hooks/home_section.html",
+          "events/index.html",
+          "events/list.html"
+        ],
+        "models": [
+          "Event"
+        ],
+        "hooks": [
+          "events.admin.form.fields",
+          "events.admin.list.actions",
+          "events.admin.list.event_meta",
+          "events.detail.before_meta",
+          "events.list.content",
+          "events.list.hero",
+          "events.list.title",
+          "home.section",
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_partners": {
+      "entry": "splent_io/splent_feature_partners@v0.4.0",
+      "extensible": {
+        "services": [
+          "PartnersService"
+        ],
+        "templates": [
+          "partners/admin/form.html",
+          "partners/admin/list.html",
+          "partners/index.html",
+          "partners/strip.html"
+        ],
+        "models": [
+          "Partner"
+        ],
+        "hooks": [
+          "home.section",
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_team": {
+      "entry": "splent_io/splent_feature_team@v0.4.0",
+      "extensible": {
+        "services": [
+          "TeamService"
+        ],
+        "templates": [
+          "team/admin/form.html",
+          "team/admin/list.html",
+          "team/admin/roles.html",
+          "team/detail.html",
+          "team/index.html",
+          "team/list.html"
+        ],
+        "models": [
+          "Role",
+          "TeamMember"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_public": {
+      "entry": "splent_io/splent_feature_public@v1.8.0",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "public/index.html"
+        ],
+        "models": [],
+        "hooks": [
+          "home.hero",
+          "home.section",
+          "layout.sidebar.top"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_about": {
+      "entry": "splent_io/splent_feature_about@v0.3.0",
+      "extensible": {
+        "services": [
+          "AboutService"
+        ],
+        "templates": [
+          "about/admin/form.html",
+          "about/admin/list.html",
+          "about/index.html"
+        ],
+        "models": [
+          "AboutSection"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_legal": {
+      "entry": "splent_io/splent_feature_legal@v0.1.2",
+      "extensible": {
+        "services": [
+          "LegalService"
+        ],
+        "templates": [
+          "hooks/footer_links.html",
+          "legal/admin/form.html",
+          "legal/admin/list.html",
+          "legal/page.html"
+        ],
+        "models": [
+          "LegalPage"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar",
+          "layout.footer"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_map": {
+      "entry": "splent_io/splent_feature_map@v0.2.1",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "map/embed.html"
+        ],
+        "models": [],
+        "hooks": [
+          "contact.map"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_post": {
+      "entry": "splent_io/splent_feature_post@v0.6.1",
+      "extensible": {
+        "services": [
+          "PostService"
+        ],
+        "templates": [
+          "post/admin/form.html",
+          "post/admin/list.html",
+          "post/detail.html",
+          "post/home_latest.html",
+          "post/index.html",
+          "post/list.html"
+        ],
+        "models": [
+          "Category",
+          "Post"
+        ],
+        "hooks": [
+          "home.section",
+          "layout.authenticated_sidebar",
+          "post.comments"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_skin_arcade": {
+      "entry": "splent_io/splent_feature_skin_arcade@v0.3.0",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "skin_arcade/index.html"
+        ],
+        "models": [],
+        "hooks": [],
+        "routes": true
+      }
+    },
+    "splent_feature_editions": {
+      "entry": "splent_io/splent_feature_editions@v0.1.0",
+      "refinement": {
+        "refines": "splent_feature_events",
+        "extends": {
+          "models": [
+            {
+              "target": "Event",
+              "mixin": "EventEditionMixin"
+            }
+          ]
+        }
+      },
+      "extensible": {
+        "services": [
+          "EditionsService"
+        ],
+        "templates": [
+          "editions/admin/form.html",
+          "editions/admin/list.html",
+          "editions/admin/photos.html",
+          "editions/admin/sponsors.html",
+          "editions/detail.html",
+          "editions/hooks/event_detail_edition.html",
+          "editions/hooks/events_admin_actions.html",
+          "editions/hooks/events_admin_form_fields.html",
+          "editions/hooks/events_list_content.html",
+          "editions/hooks/events_list_hero.html",
+          "editions/hooks/home_hero.html",
+          "editions/hooks/home_section.html",
+          "editions/index.html"
+        ],
+        "models": [
+          "Edition",
+          "EditionPhoto",
+          "EditionSponsor"
+        ],
+        "hooks": [
+          "events.admin.form.fields",
+          "events.admin.list.actions",
+          "events.admin.list.event_meta",
+          "events.detail.before_meta",
+          "events.list.content",
+          "events.list.hero",
+          "events.list.title",
+          "home.hero",
+          "home.section",
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_edition_staff": {
+      "entry": "splent_io/splent_feature_edition_staff@v0.1.0",
+      "refinement": {
+        "refines": "splent_feature_events",
+        "extends": {
+          "models": [
+            {
+              "target": "Event",
+              "mixin": "EventOwnerMixin"
+            }
+          ]
+        }
+      },
+      "extensible": {
+        "services": [
+          "EditionStaffService"
+        ],
+        "templates": [
+          "edition_staff/admin/edition.html",
+          "edition_staff/admin/index.html",
+          "edition_staff/index.html"
+        ],
+        "models": [
+          "EditionStaff"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_survey": {
+      "entry": "splent_io/splent_feature_survey@v0.1.0",
+      "extensible": {
+        "services": [
+          "SurveyService"
+        ],
+        "templates": [
+          "survey/admin/form.html",
+          "survey/admin/list.html",
+          "survey/admin/questions.html",
+          "survey/admin/responses.html",
+          "survey/done.html",
+          "survey/fill.html",
+          "survey/index.html"
+        ],
+        "models": [
+          "Survey",
+          "SurveyAnswer",
+          "SurveyQuestion",
+          "SurveyResponse"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_media": {
+      "entry": "splent_io/splent_feature_media@v0.9.1",
+      "extensible": {
+        "services": [
+          "MediaService"
+        ],
+        "templates": [
+          "media/admin.html",
+          "media/admin_detail.html",
+          "media/gallery.html",
+          "media/hooks/home_section.html",
+          "media/index.html"
+        ],
+        "models": [
+          "MediaItem"
+        ],
+        "hooks": [
+          "home.section",
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_autodeploy": {
+      "entry": "splent_io/splent_feature_autodeploy@v0.1.1",
+      "extensible": {
+        "services": [
+          "AutodeployService"
+        ],
+        "templates": [
+          "autodeploy/index.html",
+          "hooks/sidebar_deployments.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    }
+  }
+}

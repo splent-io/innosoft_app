@@ -1,36 +1,40 @@
 # Build-context filter for Dockerfile.innosoft_app.prod (BuildKit reads
-# <Dockerfile>.dockerignore next to the Dockerfile). Paths are relative to the
-# context, the workspace root.
-#
-# BuildKit uses this file INSTEAD of the workspace .dockerignore, not on top of
-# it, so every exclusion of the workspace file is repeated here. Without them
-# the context grows back to several GB and runtime data ends up in the image.
+# <Dockerfile>.dockerignore next to the Dockerfile). The context is the
+# product's own repository, so paths are relative to its root.
 **/.git
 **/node_modules
 **/__pycache__
 **/.pytest_cache
 **/.ruff_cache
 **/*.pyc
-.release_venv
-.splent_cache
-.drafts
+.forgejo
+.github
+# Development only. features/ holds links into a workspace cache, and the
+# image installs every feature from PyPI instead.
+features
+.splent
+splent.manifest.json
+# The deploy bundle runs the image, it is not part of it.
+deploy
+# Logs and backup copies: a build.log or a pyproject.toml.bak would
+# otherwise ship in the image.
+**/*.log
+**/*.bak
+**/*.bak.*
 *.sql
 *.sql.gz
 *.tar.gz
-*.log
 # Runtime data that lives on volumes, never in an image.
-*/archive
-*/protected_uploads
-*/src/*/static/uploads
-splent_cli/pre_restore_*.sql
-# Source data of the WordPress import, never part of an image.
-*/migration
+archive
+protected_uploads
+src/*/static/uploads
+# Source data of a content import, never part of an image.
+migration
 # Environment files carry credentials (database, mail, captcha, SECRET_KEY).
-# The image is pushed to a registry by product:release, so it carries none of
-# them: the deploy compose hands the container its environment at run time
-# (env_file .env.deploy). The *.example templates hold no secrets and stay.
+# A release pushes the image to a registry, so it carries none of them: the
+# deploy bundle hands the container its environment when it starts. The
+# *.example templates hold no secrets and stay.
 **/.env
-**/.env.deploy
 **/.env.*
-!*/docker/.env.example
-!*/docker/.env.*.example
+!docker/.env.example
+!docker/.env.*.example

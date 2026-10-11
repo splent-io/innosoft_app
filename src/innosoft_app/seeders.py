@@ -125,7 +125,7 @@ sostenible completaron un programa de 23 actividades.</p>
 """
 
 XIV_DESCRIPTION = """\
-<p>La XIV edición de los InnoSoft Days se celebrará del 3 al 5 de noviembre
+<p>La XIV edición de los InnoSoft Days se celebrará del 16 al 18 de noviembre
 de 2026 en la ETSII de la Universidad de Sevilla. El programa se irá
 publicando aquí a medida que se confirmen ponentes y actividades.</p>
 """
@@ -144,8 +144,8 @@ EDITIONS = [
     {
         "name": "InnoSoft Days XIV",
         "number": 14,
-        "starts_on": date(2026, 11, 3),
-        "ends_on": date(2026, 11, 5),
+        "starts_on": date(2026, 11, 16),
+        "ends_on": date(2026, 11, 18),
         "venue": "ETSII, Universidad de Sevilla",
         "summary": "Tres días de charlas, talleres y competiciones en la ETSII, Universidad de Sevilla.",
         "description": XIV_DESCRIPTION,

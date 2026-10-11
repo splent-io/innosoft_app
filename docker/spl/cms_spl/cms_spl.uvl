@@ -1,0 +1,76 @@
+features
+	cms_spl
+		mandatory
+			theme {org 'splent-io', package 'splent_feature_theme'}
+			public {org 'splent-io', package 'splent_feature_public'}
+			auth {org 'splent-io', package 'splent_feature_auth'}
+			admin {org 'splent-io', package 'splent_feature_admin'}
+			session
+				alternative
+					session_filesystem {org 'splent-io', package 'splent_feature_session_filesystem'}
+					session_redis {org 'splent-io', package 'splent_feature_session_redis'}
+			skin
+				alternative
+					skin_arcade {org 'splent-io', package 'splent_feature_skin_arcade'}
+					skin_academic {org 'splent-io', package 'splent_feature_skin_academic'}
+		optional
+			settings {org 'splent-io', package 'splent_feature_settings'}
+			team {org 'splent-io', package 'splent_feature_team'}
+			events {org 'splent-io', package 'splent_feature_events'}
+			projects {org 'splent-io', package 'splent_feature_projects'}
+			research_projects {org 'splent-io', package 'splent_feature_research_projects'}
+			tools {org 'splent-io', package 'splent_feature_tools'}
+			media {org 'splent-io', package 'splent_feature_media'}
+			slider {org 'splent-io', package 'splent_feature_slider'}
+			partners {org 'splent-io', package 'splent_feature_partners'}
+			post {org 'splent-io', package 'splent_feature_post'}
+			comments {org 'splent-io', package 'splent_feature_comments'}
+			mail {org 'splent-io', package 'splent_feature_mail'}
+			contact {org 'splent-io', package 'splent_feature_contact'}
+			captcha
+				alternative
+					cloudflare {org 'splent-io', package 'splent_feature_cloudflare'}
+					recaptcha {org 'splent-io', package 'splent_feature_recaptcha'}
+			redis {org 'splent-io', package 'splent_feature_redis'}
+			nginx {org 'splent-io', package 'splent_feature_nginx'}
+			signup {org 'splent-io', package 'splent_feature_signup'}
+			about {org 'splent-io', package 'splent_feature_about'}
+			legal {org 'splent-io', package 'splent_feature_legal'}
+			wordpress_import {org 'splent-io', package 'splent_feature_wordpress_import'}
+			map {org 'splent-io', package 'splent_feature_map'}
+			careers {org 'splent-io', package 'splent_feature_careers'}
+			editions {org 'splent-io', package 'splent_feature_editions'}
+			edition_staff {org 'splent-io', package 'splent_feature_edition_staff'}
+			survey {org 'splent-io', package 'splent_feature_survey'}
+			autodeploy {org 'splent-io', package 'splent_feature_autodeploy'}
+constraints
+	edition_staff => auth
+	edition_staff => editions
+	edition_staff => events
+	editions => media
+	editions => partners
+	editions => events
+	signup => auth
+	wordpress_import => media
+	wordpress_import => post
+	about => media
+	media => auth
+	media => settings
+	post => auth
+	admin => auth
+	session_redis => redis
+	research_projects => projects
+	team => media
+	post => media
+	slider => media
+	partners => media
+	comments => post
+	contact => mail
+	theme => settings
+	cloudflare => settings
+	recaptcha => settings
+	research_projects => media
+	tools => media
+	events => media
+	survey => auth
+	autodeploy => admin

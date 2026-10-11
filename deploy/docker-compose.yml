@@ -1,0 +1,129 @@
+name: innosoft_app_deploy
+x-required:
+  AUTODEPLOY_SECRET: ${AUTODEPLOY_SECRET:?AUTODEPLOY_SECRET is required, set it in
+    .env}
+  SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required, set it in .env}
+  MARIADB_PASSWORD: ${MARIADB_PASSWORD:?MARIADB_PASSWORD is required, set it in .env}
+  MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?MARIADB_ROOT_PASSWORD is required,
+    set it in .env}
+services:
+  innosoft_app_web_deploy:
+    image: ${SPLENT_IMAGE:-innosoft_app:0.0.1}
+    container_name: innosoft_app_web_deploy
+    env_file:
+    - .env
+    ports:
+    - ${SPLENT_WEB_BIND_HOST:-0.0.0.0}:${SPLENT_WEB_PORT:-5800}:5000
+    volumes:
+    - innosoft_app_web_deploy_uploads:/workspace/innosoft_app/src/innosoft_app/static/uploads
+    - innosoft_app_web_deploy_protected_uploads:${PROTECTED_UPLOADS_DIR:-/workspace/innosoft_app/protected_uploads}
+    - innosoft_app_web_deploy_archive:${ARCHIVE_DIR:-/workspace/innosoft_app/archive}
+    depends_on:
+      innosoft_app_db_deploy:
+        condition: service_healthy
+    command:
+    - bash
+    - -c
+    - bash /workspace/innosoft_app/entrypoints/entrypoint.prod.sh
+    restart: unless-stopped
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import http.client as h; c = h.HTTPConnection('127.0.0.1', 5000, timeout=4);
+        c.request('GET', '/'); raise SystemExit(c.getresponse().status >= 500)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.innosoft_app.prod
+      args:
+        SPLENT_FORGE_HOST: git.splent.io
+        SPLENT_FORGE_SSH_PORT: '2223'
+  innosoft_app_db_deploy:
+    image: mariadb:11.4
+    container_name: innosoft_app_db_deploy
+    env_file:
+    - .env
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+    - ${SPLENT_DB_BIND_HOST:-127.0.0.1}:${SPLENT_DB_PORT:-33860}:3306
+    volumes:
+    - innosoft_app_db_deploy_data:/var/lib/mysql
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - mariadb -u$${MARIADB_USER} -p$${MARIADB_PASSWORD} -e 'SELECT 1'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+  splent_feature_redis:
+    image: redis:7.4
+    restart: always
+    ports:
+    - ${REDIS_HOST_PORT}:6379
+  splent_feature_nginx:
+    build:
+      context: features/splent_feature_nginx
+      dockerfile: Dockerfile.prod
+    image: splent/splent_feature_nginx:latest
+    restart: always
+    ports:
+    - ${NGINX_HTTP_HOST_PORT}:80
+    - ${NGINX_HTTPS_HOST_PORT}:443
+    volumes:
+    - letsencrypt:/etc/letsencrypt:ro
+    - certbot_webroot:/var/www/certbot:ro
+    - ${SPLENT_HOST_DEPLOY_DIR:-.}/features/splent_feature_nginx/nginx/locations:/etc/nginx/conf.d/locations:ro
+    environment:
+    - NGINX_UPSTREAM_HOST=${NGINX_UPSTREAM_HOST}
+    - NGINX_UPSTREAM_PORT=${NGINX_UPSTREAM_PORT}
+    - NGINX_SERVER_NAME=${NGINX_SERVER_NAME}
+    - NGINX_TRUSTED_PROXY_CIDRS=${NGINX_TRUSTED_PROXY_CIDRS:-}
+  splent_feature_autodeploy:
+    build:
+      context: features/splent_feature_autodeploy
+      dockerfile: Dockerfile
+    container_name: ${AUTODEPLOY_AGENT_CONTAINER:-splent_feature_autodeploy}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - autodeploy_data:/data
+    environment:
+    - SPLENT_APP=${SPLENT_APP:-}
+    - SPLENT_IMAGE=${SPLENT_IMAGE:-}
+    - AUTODEPLOY_IMAGE=${AUTODEPLOY_IMAGE:-}
+    - AUTODEPLOY_INTERVAL=${AUTODEPLOY_INTERVAL:-300}
+    - AUTODEPLOY_WINDOW=${AUTODEPLOY_WINDOW:-}
+    - AUTODEPLOY_HEALTH_TIMEOUT=${AUTODEPLOY_HEALTH_TIMEOUT:-600}
+    - AUTODEPLOY_KEEP_BACKUPS=${AUTODEPLOY_KEEP_BACKUPS:-5}
+    - AUTODEPLOY_WEB_CONTAINER=${AUTODEPLOY_WEB_CONTAINER:-}
+    - AUTODEPLOY_DB_CONTAINER=${AUTODEPLOY_DB_CONTAINER:-}
+    - AUTODEPLOY_REGISTRY_USER=${AUTODEPLOY_REGISTRY_USER:-}
+    - AUTODEPLOY_REGISTRY_TOKEN=${AUTODEPLOY_REGISTRY_TOKEN:-}
+    - AUTODEPLOY_SECRET=${AUTODEPLOY_SECRET:-}
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import socket; socket.create_connection(('127.0.0.1', 8080), 3).close()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    image: splent/splent_feature_autodeploy:latest
+volumes:
+  innosoft_app_db_deploy_data: null
+  innosoft_app_web_deploy_uploads: null
+  innosoft_app_web_deploy_protected_uploads: null
+  innosoft_app_web_deploy_archive: null
+  letsencrypt: null
+  certbot_webroot: null
+  autodeploy_data: null
