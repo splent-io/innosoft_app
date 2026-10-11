@@ -47,7 +47,7 @@ features = [
     "splent_io/splent_feature_edition_staff@v0.1.0",
     "splent_io/splent_feature_survey@v0.1.0",
     "splent_io/splent_feature_media@v0.9.1",
-    "splent_io/splent_feature_autodeploy@v0.1.1",
+    "splent_io/splent_feature_autodeploy@v0.1.2",
 ]
 features_dev = []
 features_prod = []
