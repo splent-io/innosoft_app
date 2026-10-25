@@ -67,22 +67,14 @@ hooks = [
     "layout.scripts",
 ]
 
-# How a release publishes this product. A web product has no use for a PyPI
-# package, so a release tags the forge and pushes the image to the forge's
-# container registry and, best effort, to Docker Hub as a mirror. The stable
-# tag the release moves is what production follows (SPLENT_IMAGE).
 [tool.splent.release]
 channels = ["forge", "docker"]
 registries = ["forge"]
 mirrors = ["dockerhub"]
 
-# Where the SPL model itself comes from. The name above is not enough
-# to download anything, so the DOI travels with the product and any
-# clone of this repository can resolve the model from UVLHub alone.
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
 doi = "10.5281/zenodo.23301028"
-# Same line, every version. Used to report that a newer model exists.
 concept_doi = ""
 version = "5"
 file = "cms_spl.uvl"
@@ -104,9 +96,6 @@ MAP_ADDRESS = "Escuela Técnica Superior de Ingeniería Informática. Av. Reina 
 BABEL_DEFAULT_LOCALE = "es"
 BABEL_SUPPORTED_LOCALES = "es,en"
 
-# What the production image installs besides the features. splent
-# product:build keeps splent_framework and splent_cli at the versions this
-# product is built with; a bare version means exactly that version.
 [tool.splent.runtime]
 splent_framework = "1.18.2"
 splent_cli = "1.34.1"
@@ -121,6 +110,4 @@ where = [
 ]
 
 [tool.ruff]
-# migration/ holds the one-off scripts that rebuilt the old editions from the
-# web archive. They are the record of that import, not product code.
 extend-exclude = ["migration"]
