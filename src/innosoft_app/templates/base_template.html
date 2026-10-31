@@ -7,8 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="App generated with SPLENT (www.splent.io)">
 
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-
     <title>{% block title %}{{ site.name if site is defined and site else SPLENT_APP }}{% endblock %}</title>
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
@@ -16,7 +14,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {# Inter as the theme serves it itself, not from Google Fonts: the
+       Content-Security-Policy lets no third party's stylesheet in. Without
+       the theme's build, the system's sans-serif. #}
+    {{ feature_style('theme', 'fonts') }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/own.css') }}">
 
     {% block head %}{% endblock %}
