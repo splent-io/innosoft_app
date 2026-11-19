@@ -72,6 +72,9 @@ channels = ["forge", "docker"]
 registries = ["forge"]
 mirrors = ["dockerhub"]
 
+[tool.splent.ci]
+branch = "master"
+
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
 doi = "10.5281/zenodo.23301028"

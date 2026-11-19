@@ -1,4 +1,4 @@
-# splent-generated sha256 fc98c709153f5822fd8c05a1ec1d5bf555e340b690c7472b576af6301ffb6a4d
+# splent-generated sha256 a9b8831df5e1ffbd1f0d8b9651f6a187fee56fc223d88d828095a94364d9ab22
 # Written by splent (product:create, product:sync-template --ci). While
 # it stays as written, which the line above records, the commands that
 # change the product's features rewrite it. Once edited it is left
@@ -21,7 +21,7 @@ name: SPLENT validate
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -49,9 +49,13 @@ jobs:
       # The runner has no SSH key, so clones go straight to HTTPS.
       SPLENT_CLONE_TRANSPORT: https
     steps:
+      # With the tags. product:build names the image a release published
+      # only for a product with a v* tag, and a checkout of one commit has
+      # none, so the bundle it wrote built the image instead.
       - uses: actions/checkout@v4
         with:
           path: innosoft_app
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
