@@ -3,19 +3,37 @@
 One check:
 
 1. pull the channel image; the same id as the running web container means
-   there is nothing to do;
+   there is nothing to do. The image is then named by its digest, which no
+   push can move, and that is what the new container runs;
 2. an image that failed before is held until the channel moves on; a paused
    agent or one outside its update window waits;
-3. back up the database (never deploy without a complete dump);
-4. record what the web container runs (``splent version --json``);
-5. recreate the web container on the new image with everything it was
-   configured with, renaming the old one ``<name>-previous`` and stopping it
-   rather than removing it;
-6. wait for the healthcheck (migrations run at start, so this is generous);
-7. healthy: remove the previous container and write the history;
-8. not healthy: keep the new container's last log lines, remove it, put the
-   database back as it was, start the previous container under its name
-   again, and never try that image again.
+3. back up: the backup feature's off-host backup, in the web container,
+   when the product has it, then the agent's own dump for the rollback
+   (never deploy without both);
+4. record what the web container runs (``splent version --json``) and a
+   fingerprint of the schema;
+5. create the new web container with everything the old one was configured
+   with, rename the old one ``<name>-previous`` and stop it rather than
+   remove it;
+6. migrate, once, in a one-off container of the new image;
+7. start the new container and wait for ``/readyz`` (and Docker's
+   healthcheck not to say unhealthy);
+8. ready: remove the previous container and write the history;
+9. not ready: keep the new container's last log lines, remove it, put the
+   database back if the deploy changed it, start the previous container
+   under its name again, and never try that image again.
+
+When the database goes back (:meth:`Deployer._must_restore`): a migration
+that failed is always undone, since MariaDB commits DDL as it goes and a
+failure can leave half of it behind without recording it. A migration that
+finished is undone when the schema fingerprint differs from the one taken
+before, because the previous version cannot run on the new schema and a
+down-migration is not trusted. An unchanged schema is left alone, so what
+was written while the new version tried to start is not lost. A deploy that
+stopped before the migration ran never touched the database. Without a
+migration step (``AUTODEPLOY_MIGRATE_COMMAND=off``) the new container
+migrated as it started, the agent cannot tell a failed migration from
+anything else, and the database always goes back.
 
 Every step is written to state.json before it is taken, so an agent that is
 restarted halfway (a host reboot, a redeploy of the agent itself) finishes
@@ -25,6 +43,7 @@ or undoes the deploy it was in instead of leaving the product half replaced.
 from __future__ import annotations
 
 import logging
+import shlex
 import threading
 import time
 from collections.abc import Callable
@@ -32,8 +51,14 @@ from datetime import datetime, timezone
 
 from autodeploy_agent import __version__
 from autodeploy_agent import dockerops as ops
-from autodeploy_agent.backup import BackupError, BackupManager, RestoreError
-from autodeploy_agent.config import AgentConfig
+from autodeploy_agent.backup import (
+    BackupError,
+    BackupManager,
+    RestoreError,
+    run_in_container,
+)
+from autodeploy_agent.config import AUTO, AgentConfig
+from autodeploy_agent.readiness import probe as http_probe
 from autodeploy_agent.state import StateStore
 from autodeploy_agent.versions import feature_changes, read_versions
 
@@ -71,8 +96,13 @@ BUSY = "busy"
 RECOVERED = "recovered"
 
 PREVIOUS_SUFFIX = "-previous"
+MIGRATE_SUFFIX = "-migrate"
 STOP_TIMEOUT = 30
 LOG_TAIL_LINES = 80
+#: The backup feature, as ``splent version --json`` names it, and what the
+#: agent runs in the web container when the product has it.
+BACKUP_FEATURE = "splent_feature_backup"
+BACKUP_FEATURE_COMMAND = ["splent", "feature:backup", "run", "--tag"]
 #: How long a container without a healthcheck must keep running to count
 #: as healthy. The product's web container always has one; this is for the
 #: case where somebody removed it.
@@ -111,6 +141,7 @@ class Deployer:
         monotonic: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         poll_interval: float = 5.0,
+        probe: Callable[[str], int | None] = http_probe,
     ):
         self.api = api
         self.config = config
@@ -119,6 +150,7 @@ class Deployer:
         self.monotonic = monotonic
         self.sleep = sleep
         self.poll_interval = poll_interval
+        self.probe = probe
         self.backups = backups or BackupManager(
             api,
             config.db_container,
@@ -137,6 +169,10 @@ class Deployer:
     @property
     def previous_name(self) -> str:
         return f"{self.config.web_container}{PREVIOUS_SUFFIX}"
+
+    @property
+    def migrate_name(self) -> str:
+        return f"{self.config.web_container}{MIGRATE_SUFFIX}"
 
     def check(self, ignore_window: bool = False) -> str:
         """Run one check, deploying if there is something to deploy.
@@ -192,6 +228,7 @@ class Deployer:
                     "to_image",
                     "to_ref",
                     "backup",
+                    "offsite_backup",
                 )
             }
         return {
@@ -210,6 +247,9 @@ class Deployer:
             "interval": cfg.interval,
             "health_timeout": cfg.health_timeout,
             "keep_backups": cfg.keep_backups,
+            "migrate_command": cfg.migrate_command,
+            "ready_url": cfg.ready_url,
+            "backup_command": cfg.backup_command,
             "last_check": state["last_check"],
             "running_image": state["running_image"],
             "running_versions": state["running_versions"],
@@ -341,11 +381,16 @@ class Deployer:
             return WAITING_FOR_WINDOW
 
         self.store.update(**changes)
-        return self._deploy(web, new_id)
+        return self._deploy(web, new_id, self._immutable_ref(new_id))
+
+    def _immutable_ref(self, image_id: str) -> str:
+        """The digest the channel image is known by, or its id."""
+        image = ops.inspect_image(self.api, image_id) or {"Id": image_id}
+        return ops.immutable_ref(image, self.config.image)
 
     # ── The deploy ──────────────────────────────────────────────────────
 
-    def _deploy(self, web: dict, new_id: str) -> str:
+    def _deploy(self, web: dict, new_id: str, new_ref: str) -> str:
         cfg = self.config
         started = self.clock()
         old_id = web.get("Image")
@@ -356,35 +401,42 @@ class Deployer:
             "from_image": old_id,
             "to_image": new_id,
             "from_ref": (web.get("Config") or {}).get("Image"),
-            "to_ref": cfg.image,
+            "to_ref": new_ref,
+            "channel": cfg.image,
             "previous_container": web.get("Id"),
             "new_container": None,
             "backup": None,
+            "offsite_backup": None,
+            "schema_before": None,
+            "migration": None,
             "versions_before": self.store.get("running_versions"),
         }
         self.store.update(
             status=DEPLOYING,
-            detail="Backing up the database",
+            detail="Backing up",
             pending_image=new_id,
             in_progress=progress,
         )
-        logger.info("Deploying %s over %s", ops.short_id(new_id), ops.short_id(old_id))
+        logger.info("Deploying %s over %s", new_ref, ops.short_id(old_id))
 
         try:
+            progress["offsite_backup"] = self._offsite_backup(web, old_id)
             backup = self.backups.create(ops.short_id(old_id))
         except BackupError as exc:
             logger.error("Backup failed: %s", exc)
             self.store.update(
                 status=ERROR,
-                detail=f"The database backup failed, so nothing was deployed: {exc}",
+                detail=f"The backup failed, so nothing was deployed: {exc}",
                 in_progress=None,
             )
             return ERROR
-        progress.update(step="recreate", backup=backup.name)
+        progress.update(
+            step="recreate", backup=backup.name, schema_before=self.backups.schema()
+        )
         self.store.update(detail="Replacing the web container", in_progress=progress)
 
         try:
-            self._recreate(web, new_id, progress)
+            self._recreate(web, new_id, new_ref, progress)
         except RecreateError as exc:
             # The new container never ran, so the database is untouched and
             # the previous container is back under its name, running. The
@@ -406,6 +458,12 @@ class Deployer:
             )
             return FAILED
 
+        if progress.get("step") == "migrated" or not cfg.migrate_command:
+            self._start_new(progress)
+        if progress.get("step") != "health":
+            # The migration failed, or the new container would not start.
+            return self._rollback(progress, progress.get("failure") or "it failed")
+
         try:
             healthy, reason = self._wait_healthy(progress["new_container"], fresh=True)
         except Exception as exc:  # noqa: BLE001 - whatever it was, undo
@@ -415,12 +473,48 @@ class Deployer:
             return self._succeed(progress)
         return self._rollback(progress, reason)
 
-    def _recreate(self, web: dict, new_id: str, progress: dict) -> None:
-        """Replace the running web container with one on ``new_id``.
+    def _offsite_backup(self, web: dict, old_id: str) -> str | None:
+        """The backup feature's off-host backup, taken in the web container
+        before anything changes. Returns what was run, or None.
 
-        On return the new container is started (step ``health``). Raises
+        ``auto`` runs it when the product has the feature, which the
+        versions the web container reported say. A command the operator set
+        runs whatever the product has. Raises BackupError when it fails: no
+        backup, no deploy.
+        """
+        cfg = self.config
+        if not cfg.backup_command:
+            return None
+        tag = f"pre-deploy-{ops.short_id(old_id) or 'unknown'}"
+        if cfg.backup_command == AUTO:
+            features = (self.store.get("running_versions") or {}).get("features") or {}
+            if BACKUP_FEATURE not in features:
+                return None
+            command = [*BACKUP_FEATURE_COMMAND, tag]
+        else:
+            command = shlex.split(cfg.backup_command)
+        self.store.update(detail="Taking the off-host backup")
+        logger.info("Off-host backup: %s", " ".join(command))
+        try:
+            code, tail = run_in_container(
+                self.api, web["Id"], command, user=cfg.app_user
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise BackupError(f"{command[0]} could not run: {exc}") from exc
+        if code != 0:
+            raise BackupError(
+                f"{' '.join(command)} exited with code {code}: {tail or 'no output'}"
+            )
+        return " ".join(command)
+
+    def _recreate(self, web: dict, new_id: str, new_ref: str, progress: dict) -> None:
+        """Replace the running web container with one on ``new_ref``.
+
+        On return the new container exists and the previous one is stopped;
+        with a migration step the migration has run too (step ``migrated``,
+        or ``migrate_failed`` with ``failure`` saying why). Raises
         RecreateError, with the previous container restored, when it cannot
-        get that far.
+        get that far without touching the database.
         """
         cfg = self.config
         old_image = self._image_config(web.get("Image"))
@@ -428,8 +522,16 @@ class Deployer:
         if new_image:
             progress["new_image_config"] = image_config(new_image)
         spec, extra_networks = ops.creation_spec(
-            web, old_image, new_image, cfg.image, new_image_id=new_id
+            web, old_image, new_image, new_ref, new_image_id=new_id
         )
+        if cfg.migrate_command and cfg.web_migrate_on_start:
+            # The agent migrates in a step of its own, so the new container's
+            # start does not migrate a second time (PL-7).
+            spec["Env"] = [
+                item
+                for item in spec.get("Env") or []
+                if not item.startswith("SPLENT_MIGRATE_ON_START=")
+            ] + [f"SPLENT_MIGRATE_ON_START={cfg.web_migrate_on_start}"]
         previous_id = web["Id"]
 
         try:
@@ -449,17 +551,90 @@ class Deployer:
         except Exception as exc:  # noqa: BLE001
             raise RecreateError(str(exc), self._undo_recreate(progress)) from exc
 
-        progress["step"] = "start"
+        if cfg.migrate_command:
+            self._migrate(spec, extra_networks, progress)
+
+    def _migrate(self, spec: dict, extra_networks: list, progress: dict) -> None:
+        """Run the migrations once, in a one-off container of the new image
+        with the web container's environment, mounts and networks, while
+        neither version serves. Sets step ``migrated``, or ``migrate_failed``
+        and ``failure``.
+        """
+        cfg = self.config
+        command = ["sh", "-c", cfg.migrate_command]
+        job, job_networks = ops.one_off_spec(
+            spec, extra_networks, command, cfg.app_user
+        )
+        try:
+            # One an agent killed during a migration left behind.
+            stale = ops.inspect_container(self.api, self.migrate_name)
+            if stale is not None:
+                self.api.remove_container(stale["Id"], force=True)
+            created = self.api.create_container_from_config(job, name=self.migrate_name)
+            for network, endpoint in job_networks:
+                ops.connect_network(self.api, created["Id"], network, endpoint)
+        except Exception as exc:  # noqa: BLE001 - nothing ran yet
+            raise RecreateError(
+                f"the migration container could not be created: {exc}",
+                self._undo_recreate(progress),
+            ) from exc
+
+        progress.update(step="migrate", migration={"command": cfg.migrate_command})
+        self.store.update(detail="Migrating the database", in_progress=progress)
+        logger.info("Migrating: %s", cfg.migrate_command)
+        code, why = None, ""
+        try:
+            self.api.start(created["Id"])
+            code, why = self._wait_exit(created["Id"])
+        except Exception as exc:  # noqa: BLE001
+            why = f"the migration container failed: {exc}"
+        tail = (
+            ops.log_tail(self.api, created["Id"], LOG_TAIL_LINES) if code != 0 else ""
+        )
+        try:
+            self.api.remove_container(created["Id"], force=True)
+        except Exception as exc:  # noqa: BLE001
+            if not ops.is_not_found(exc):
+                logger.warning("Could not remove the migration container: %s", exc)
+        progress["migration"].update(exit_code=code)
+        if code == 0:
+            progress["step"] = "migrated"
+        else:
+            progress.update(
+                step="migrate_failed",
+                failure=why or f"the migrations exited with code {code}",
+            )
+            progress["migration"]["log_tail"] = tail
+        self.store.update(in_progress=progress)
+
+    def _wait_exit(self, container_id: str) -> tuple[int | None, str]:
+        """Wait for a one-off container to exit. Returns its exit code, or
+        None and why it has none."""
+        timeout = self.config.health_timeout
+        deadline = self.monotonic() + timeout
+        while True:
+            attrs = ops.inspect_container(self.api, container_id)
+            if attrs is None:
+                return None, "the migration container disappeared"
+            state = attrs.get("State") or {}
+            if state.get("Status") in ("exited", "dead"):
+                return state.get("ExitCode"), ""
+            if self.monotonic() >= deadline:
+                return None, f"the migrations did not finish in {timeout} seconds"
+            self.sleep(self.poll_interval)
+
+    def _start_new(self, progress: dict) -> None:
+        """Start the new container. Sets step ``health``, or ``failure``."""
+        progress.update(step="start", started=False)
         self.store.update(in_progress=progress)
         try:
             self.api.start(progress["new_container"])
         except Exception as exc:  # noqa: BLE001
-            raise RecreateError(
-                f"the new container did not start: {exc}", self._undo_recreate(progress)
-            ) from exc
-        progress["step"] = "health"
+            progress["failure"] = f"the new container did not start: {exc}"
+            return
+        progress.update(step="health", started=True)
         self.store.update(
-            detail="Waiting for the new container to become healthy",
+            detail="Waiting for the new container to become ready",
             in_progress=progress,
         )
 
@@ -476,7 +651,12 @@ class Deployer:
         return problems
 
     def _wait_healthy(self, container_id: str, fresh: bool = False) -> tuple[bool, str]:
-        """Poll until the container is healthy, or say why it is not.
+        """Poll until the container is ready, or say why it is not.
+
+        Ready is ``/readyz`` answering 200, by the container's name on the
+        product network, while Docker's healthcheck does not say unhealthy.
+        An image whose framework has no readiness probe (``/readyz`` is a
+        404) or an agent told not to probe falls back to the healthcheck.
 
         A ``fresh`` container was created for this deploy, so any restart at
         all is a crash. For one that already lived, only restarts during the
@@ -486,6 +666,8 @@ class Deployer:
         deadline = self.monotonic() + timeout
         running_since = None
         restarts = 0 if fresh else None
+        ready_url = self.config.ready_url
+        last_answer = None
         while True:
             attrs = ops.inspect_container(self.api, container_id)
             if attrs is None:
@@ -503,16 +685,32 @@ class Deployer:
             elif count > restarts:
                 return False, "the container crashed and was restarted"
             health = ops.health_status(attrs)
-            if health == "healthy":
-                return True, ""
             if health == "unhealthy":
                 return False, "the healthcheck reports it unhealthy"
-            if health is None and status == "running":
-                if running_since is None:
-                    running_since = self.monotonic()
-                elif self.monotonic() - running_since >= NO_HEALTHCHECK_GRACE:
+            if status == "running" and ready_url:
+                last_answer = self.probe(ready_url)
+                if last_answer == 200:
                     return True, ""
+                if last_answer == 404:
+                    ready_url = None  # no probe in this version
+            if not ready_url:
+                if health == "healthy":
+                    return True, ""
+                if health is None and status == "running":
+                    if running_since is None:
+                        running_since = self.monotonic()
+                    elif self.monotonic() - running_since >= NO_HEALTHCHECK_GRACE:
+                        return True, ""
             if self.monotonic() >= deadline:
+                if ready_url:
+                    answer = (
+                        f"answered {last_answer}" if last_answer else "never answered"
+                    )
+                    return (
+                        False,
+                        f"it was not ready after {timeout} seconds "
+                        f"({self.config.ready_path} {answer})",
+                    )
                 return False, f"it was not healthy after {timeout} seconds"
             self.sleep(self.poll_interval)
 
@@ -543,21 +741,47 @@ class Deployer:
         logger.info("Deployed %s", ops.short_id(progress["to_image"]))
         return SUCCESS
 
+    def _must_restore(self, progress: dict) -> tuple[bool, str]:
+        """Whether a rollback puts the database back, and why (see the
+        module's docstring for the rule)."""
+        migration = progress.get("migration")
+        # A deploy an older agent recorded says nothing about it: at the
+        # health wait (or rolling back) the new container had started.
+        started = progress.get(
+            "started", progress.get("step") in ("health", "rollback")
+        )
+        if migration is None and not started:
+            return False, "the deploy never reached the database"
+        if not self.config.migrate_command and migration is None:
+            return True, "the new container migrated as it started"
+        if migration is not None and migration.get("exit_code") != 0:
+            return True, "the migration did not finish"
+        before, now = progress.get("schema_before"), self.backups.schema()
+        if before is None or now is None:
+            return True, "the schema could not be compared"
+        if before != now:
+            return True, "the migration changed the schema"
+        return False, "the schema is the one the previous version ran on"
+
     def _rollback(self, progress: dict, reason: str) -> str:
         logger.error("Rolling back %s: %s", ops.short_id(progress["to_image"]), reason)
         progress["step"] = "rollback"
         self.store.update(status=ROLLING_BACK, detail=reason, in_progress=progress)
 
         tail, attempted = self._remove_new_container(progress, keep_record=True)
+        if not tail and (progress.get("migration") or {}).get("log_tail"):
+            tail = progress["migration"]["log_tail"]
         problems: list[str] = []
+        restore, why = self._must_restore(progress)
         backup = progress.get("backup")
-        if backup:
+        if restore and backup:
             try:
                 self.backups.restore(self.store.backups_dir / backup)
             except RestoreError as exc:
                 problems.append(f"the database restore failed: {exc}")
-        else:
+        elif restore:
             problems.append("there was no backup to restore")
+        logger.info("The database %s: %s", "goes back" if restore else "stays", why)
         problems += self._restore_previous_container(progress, wait=True)
 
         self.store.mark_bad(progress["to_image"])
@@ -570,13 +794,20 @@ class Deployer:
             log_tail=tail,
             problems=problems,
         )
+        entry["database_restored"] = bool(restore and backup and not problems)
+        entry["database_decision"] = why
         self.store.append_history(entry)
         short = ops.short_id(progress["to_image"])
         if result == ROLLED_BACK:
             status = HELD
             detail = (
-                f"{short} failed ({reason}) and was rolled back, database "
-                "included. The agent will not deploy it again."
+                f"{short} failed ({reason}) and was rolled back"
+                + (
+                    ", database included"
+                    if restore
+                    else f"; the database stayed: {why}"
+                )
+                + ". The agent will not deploy it again."
             )
             running = progress["from_image"]
         else:
@@ -601,6 +832,12 @@ class Deployer:
         still running, the versions it reports. Returns (log tail, versions).
         """
         cfg = self.config
+        job = ops.inspect_container(self.api, self.migrate_name)
+        if job is not None:
+            try:
+                self.api.remove_container(job["Id"], force=True)
+            except Exception as exc:  # noqa: BLE001
+                logger.error("Could not remove the migration container: %s", exc)
         target = progress.get("new_container")
         if not target:
             current = ops.inspect_container(self.api, cfg.web_container)
@@ -675,6 +912,16 @@ class Deployer:
         if step == "rollback":
             return self._rollback(progress, "the agent restarted during a rollback")
 
+        if step in ("migrate", "migrate_failed"):
+            # The migration may have run halfway: no exit code is a failed
+            # one, so the database goes back.
+            return self._rollback(progress, "the agent restarted during the migration")
+
+        if step == "migrated":
+            self._start_new(progress)
+            if progress.get("step") != "health":
+                return self._rollback(progress, progress.get("failure") or "it failed")
+
         # start or health: the new container may have run migrations.
         previous = ops.inspect_container(self.api, progress.get("previous_container"))
         current = ops.inspect_container(self.api, cfg.web_container)
@@ -734,7 +981,15 @@ class Deployer:
             "framework_from": before.get("framework"),
             "framework_to": after.get("framework"),
             "features_changed": feature_changes(before, after) if after else [],
+            "channel": progress.get("channel"),
             "backup": progress.get("backup"),
+            "offsite_backup": progress.get("offsite_backup"),
+            "migration": {
+                k: v
+                for k, v in (progress.get("migration") or {}).items()
+                if k != "log_tail"
+            }
+            or None,
             "reason": reason,
             "problems": problems or [],
             "log_tail": log_tail,

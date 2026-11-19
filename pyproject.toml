@@ -24,9 +24,9 @@ core = [
 [tool.splent]
 cli_version = "1.21.1"
 features = [
-    "splent_io/splent_feature_redis@v1.5.7",
+    "splent_io/splent_feature_redis@v1.7.1",
     "splent_io/splent_feature_session_redis@v1.1.2",
-    "splent_io/splent_feature_nginx@v1.2.0",
+    "splent_io/splent_feature_nginx@v1.7.1",
     "splent_io/splent_feature_contact@v0.2.1",
     "splent_io/splent_feature_mail@v1.4.4",
     "splent_io/splent_feature_cloudflare@v0.1.5",
@@ -43,7 +43,7 @@ features = [
     "splent_io/splent_feature_edition_staff@v0.1.0",
     "splent_io/splent_feature_survey@v0.1.0",
     "splent_io/splent_feature_media@v0.9.1",
-    "splent_io/splent_feature_autodeploy@v0.1.2",
+    "splent_io/splent_feature_autodeploy@v0.5.1",
     "splent_io/splent_feature_settings@v0.4.3",
     "splent_io/splent_feature_auth@v1.19.4",
     "splent_io/splent_feature_admin@v1.6.1",

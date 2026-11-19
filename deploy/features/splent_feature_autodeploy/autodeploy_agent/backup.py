@@ -12,11 +12,22 @@ under ``/data/backups``. It is written under a temporary name and only takes
 its real one once ``mariadb-dump`` has exited cleanly and the dump ends with
 its ``Dump completed`` trailer, so a file with a real name is a complete
 dump. The newest ``AUTODEPLOY_KEEP_BACKUPS`` are kept.
+
+That dump is the rollback's: on the same host, unencrypted (0600, in the
+agent's volume), restored in seconds. The copy that survives the host is
+the backup feature's (splent_feature_backup), which :func:`run_in_container`
+takes in the web container first when the product has it: encrypted to
+keys the server does not hold, so the agent could not restore it anyway.
+
+:meth:`BackupManager.schema` is what tells a rollback whether the database
+has to go back at all: a fingerprint of every table's columns and every
+migration revision, taken before the deploy and again when it fails.
 """
 
 from __future__ import annotations
 
 import gzip
+import hashlib
 import logging
 import os
 import tarfile
@@ -65,6 +76,23 @@ f="{RESTORE_DIR}/{RESTORE_FILE}"
 trap 'rm -f "$f"' EXIT
 mariadb -uroot -e "DROP DATABASE IF EXISTS \`$db\`; CREATE DATABASE \`$db\`;"
 gunzip -c "$f" | mariadb -uroot "$db"
+"""
+)
+
+
+# The columns of every table, and the content of the tables that record the
+# migrations (alembic_version, each feature's alembic_<feature>, and
+# splent_migrations). Any migration changes one or the other, a failed one
+# that left half of its DDL behind included.
+SCHEMA_SCRIPT = (
+    _CREDENTIALS
+    + r"""
+q() { mariadb -uroot -N -B "$db" -e "$1"; }
+q "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COALESCE(COLUMN_DEFAULT, '') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME, ORDINAL_POSITION"
+for t in $(q "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND (TABLE_NAME LIKE 'alembic%' OR TABLE_NAME = 'splent_migrations') ORDER BY TABLE_NAME"); do
+  echo "== $t"
+  q "SELECT * FROM \`$t\` ORDER BY 1"
+done
 """
 )
 
@@ -172,6 +200,19 @@ class BackupManager:
             path.unlink(missing_ok=True)
         return removed
 
+    def schema(self) -> str | None:
+        """A fingerprint of the database's schema and migration revisions,
+        or None when it cannot be read (the database is down, or empty)."""
+        try:
+            code, out, _err = exec_output(
+                self.api, self.db_container, ["bash", "-c", SCHEMA_SCRIPT]
+            )
+        except Exception:  # noqa: BLE001 - unknown, which a rollback treats as changed
+            return None
+        if code != 0 or not out:
+            return None
+        return hashlib.sha256(out).hexdigest()
+
     def restore(self, backup: str | os.PathLike) -> None:
         """Drop the product database, recreate it and import ``backup``."""
         backup = Path(backup)
@@ -202,3 +243,19 @@ class BackupManager:
                 f"the import exited with code {code}: {_tail(err) or 'no message'}"
             )
         logger.info("Restored the database from %s", backup.name)
+
+
+def run_in_container(
+    api, container: str, command: list[str], user: str
+) -> tuple[int | None, str]:
+    """Run ``command`` in ``container`` as ``user``, reading its output as it
+    comes (a backup prints a line every half minute, so a long one never
+    looks dead). Returns the exit code and the last lines it printed."""
+    exec_id, chunks = exec_stream(api, container, command, user=user)
+    tail = b""
+    for stdout, stderr in chunks:
+        for data in (stdout, stderr):
+            if data:
+                tail = (tail + data)[-2000:]
+    code = api.exec_inspect(exec_id).get("ExitCode")
+    return code, _tail(tail, 1200)

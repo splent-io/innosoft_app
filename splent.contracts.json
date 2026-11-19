@@ -2,13 +2,48 @@
   "format": 1,
   "features": {
     "splent_feature_redis": {
-      "entry": "splent_io/splent_feature_redis@v1.5.7",
+      "entry": "splent_io/splent_feature_redis@v1.7.1",
       "extensible": {
         "services": [],
         "templates": [],
         "models": [],
         "hooks": [],
-        "routes": false
+        "routes": true
+      },
+      "config_schema": {
+        "REDIS_URL": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "redis://localhost:6379",
+          "pattern": "(redis|rediss|unix)://.+",
+          "help": "How the app reaches the server. The feature's docker/.env points it at its own; REDIS_PASSWORD goes into it unless it names credentials."
+        },
+        "REDIS_PASSWORD": {
+          "type": "secret",
+          "bind": "deploy",
+          "help": "The password of the server this feature runs. Empty in development."
+        },
+        "REDIS_SESSION_DB": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 0,
+          "min": 0,
+          "help": "Logical database of the sessions."
+        },
+        "REDIS_TASKS_DB": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 1,
+          "min": 0,
+          "help": "Logical database of background tasks and their queue."
+        },
+        "REDIS_CACHE_DB": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 2,
+          "min": 0,
+          "help": "Logical database of caches, which may be flushed at any time."
+        }
       }
     },
     "splent_feature_session_redis": {
@@ -22,7 +57,7 @@
       }
     },
     "splent_feature_nginx": {
-      "entry": "splent_io/splent_feature_nginx@v1.2.0",
+      "entry": "splent_io/splent_feature_nginx@v1.7.1",
       "extensible": {
         "services": [],
         "templates": [],
@@ -30,7 +65,16 @@
         "hooks": [
           "layout.authenticated_sidebar"
         ],
-        "routes": false
+        "routes": true
+      },
+      "config_schema": {
+        "SPLENT_TRUSTED_PROXIES": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 1,
+          "min": 0,
+          "help": "The proxies the app trusts for X-Forwarded-*: 1, nginx, whether nginx is the edge or sits behind a TLS terminator."
+        }
       }
     },
     "splent_feature_contact": {
@@ -402,7 +446,7 @@
       }
     },
     "splent_feature_autodeploy": {
-      "entry": "splent_io/splent_feature_autodeploy@v0.1.2",
+      "entry": "splent_io/splent_feature_autodeploy@v0.5.1",
       "extensible": {
         "services": [
           "AutodeployService"
@@ -416,6 +460,40 @@
           "layout.authenticated_sidebar"
         ],
         "routes": true
+      },
+      "config_schema": {
+        "AUTODEPLOY_URL": {
+          "type": "url",
+          "bind": "deploy",
+          "default": "http://__PRODUCT___autodeploy:8080",
+          "pattern": "https?://.+",
+          "help": "Where the web side finds the agent's API, on the product network."
+        },
+        "AUTODEPLOY_SECRET": {
+          "type": "secret",
+          "bind": "deploy",
+          "help": "Shared by the web container and the agent; every API call carries it."
+        },
+        "AUTODEPLOY_IMAGE": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "help": "The registry image the agent follows, shown while it cannot be reached. Empty means SPLENT_IMAGE."
+        },
+        "AUTODEPLOY_WINDOW": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "pattern": "\\s*[0-9]{1,2}:[0-9]{2}\\s*-\\s*[0-9]{1,2}:[0-9]{2}\\s*",
+          "help": "Daily UTC span in which a deploy may start, like 02:00-05:00. Empty means any time."
+        },
+        "AUTODEPLOY_INTERVAL": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 300,
+          "min": 30,
+          "help": "Seconds between two looks at the registry."
+        }
       }
     },
     "splent_feature_settings": {

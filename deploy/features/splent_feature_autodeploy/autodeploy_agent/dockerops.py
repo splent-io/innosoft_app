@@ -79,6 +79,26 @@ def pull(api, ref: str, auth: dict | None = None) -> str:
     return image["Id"]
 
 
+def repository(ref: str) -> str:
+    """``ref`` without its tag or digest: ``git.splent.io/org/app``."""
+    name = ref.split("@", 1)[0]
+    head, sep, tag = name.rpartition(":")
+    return head if sep and "/" not in tag else name
+
+
+def immutable_ref(image: dict, ref: str) -> str:
+    """The reference that names exactly ``image``: its digest in the
+    repository ``ref`` was pulled from, which no push can move. An image
+    the Engine knows by no digest of that repository (built here, never
+    pulled) is named by its id, which is just as fixed.
+    """
+    wanted = repository(ref)
+    for digest in image.get("RepoDigests") or []:
+        if repository(digest) == wanted:
+            return digest
+    return image["Id"]
+
+
 def container_name(attrs: dict) -> str:
     return (attrs.get("Name") or "").lstrip("/")
 
@@ -92,9 +112,11 @@ def health_status(attrs: dict) -> str | None:
 # ── exec ────────────────────────────────────────────────────────────────
 
 
-def exec_output(api, container: str, cmd: list[str]) -> tuple[int | None, bytes, bytes]:
+def exec_output(
+    api, container: str, cmd: list[str], user: str = ""
+) -> tuple[int | None, bytes, bytes]:
     """Run ``cmd`` in ``container`` and return (exit code, stdout, stderr)."""
-    exec_id = api.exec_create(container, cmd, stdout=True, stderr=True)["Id"]
+    exec_id = api.exec_create(container, cmd, stdout=True, stderr=True, user=user)["Id"]
     output = api.exec_start(exec_id, demux=True)
     if isinstance(output, tuple):
         stdout, stderr = output
@@ -104,11 +126,11 @@ def exec_output(api, container: str, cmd: list[str]) -> tuple[int | None, bytes,
     return code, stdout or b"", stderr or b""
 
 
-def exec_stream(api, container: str, cmd: list[str]):
+def exec_stream(api, container: str, cmd: list[str], user: str = ""):
     """Start ``cmd`` in ``container``. Returns (exec id, iterator of
     (stdout, stderr) chunks); ask ``api.exec_inspect`` for the exit code
     once the iterator is exhausted."""
-    exec_id = api.exec_create(container, cmd, stdout=True, stderr=True)["Id"]
+    exec_id = api.exec_create(container, cmd, stdout=True, stderr=True, user=user)["Id"]
     return exec_id, api.exec_start(exec_id, stream=True, demux=True)
 
 
@@ -295,6 +317,49 @@ def creation_spec(
             if name != primary
         ]
     return config, extra
+
+
+def one_off_spec(
+    spec: dict, extra_networks: list[tuple[str, dict]], cmd: list[str], user: str
+) -> tuple[dict, list[tuple[str, dict]]]:
+    """The web container's creation body turned into a one-off job: the same
+    image, environment, mounts and networks, running ``cmd`` as ``user``.
+
+    It answers to no alias (nginx resolves the web container by name and
+    must never find the job), publishes no port, restarts never, has no
+    healthcheck, and carries none of Compose's labels, which would make
+    Compose take it for the service's container.
+    """
+    job = copy.deepcopy(spec)
+    host_config = job.get("HostConfig") or {}
+    job["Cmd"] = list(cmd)
+    job["User"] = user
+    job["Healthcheck"] = {"Test": ["NONE"]}
+    job["ExposedPorts"] = None
+    job["Labels"] = {
+        k: v
+        for k, v in (job.get("Labels") or {}).items()
+        if not k.startswith(COMPOSE_LABEL_PREFIX)
+    }
+    job.pop("Hostname", None)
+    host_config["PortBindings"] = {}
+    host_config["RestartPolicy"] = {"Name": "no"}
+    job["HostConfig"] = host_config
+    # Nor the address a compose file fixed for the web container, which the
+    # job would hold while the web container waits to start.
+    endpoints = (job.get("NetworkingConfig") or {}).get("EndpointsConfig") or {}
+    for endpoint in endpoints.values():
+        endpoint["Aliases"] = None
+        endpoint.pop("IPAMConfig", None)
+    extra = [
+        (
+            name,
+            {k: v for k, v in endpoint.items() if k != "IPAMConfig"}
+            | {"Aliases": None},
+        )
+        for name, endpoint in extra_networks
+    ]
+    return job, extra
 
 
 def connect_network(api, container_id: str, network: str, endpoint: dict) -> None:
