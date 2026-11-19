@@ -1,15 +1,15 @@
 # Every third-party package the production image installs, at the version
 # the last build resolved. Written by splent product:build and
 # product:release from the image itself. Do not edit it.
-alembic==1.20.0
+alembic==1.20.1
 babel==2.18.0
 blinker==1.9.0
-cachelib==0.17.0
-certifi==2026.7.22
+cachelib==0.17.2
+certifi==2026.10.23
 charset-normalizer==3.5.2
 click==8.1.8
-dnspython==2.9.0
-email-validator==2.3.0
+dnspython==2.9.2
+email-validator==2.4.0
 flask-babel==4.0.0
 Flask-Login==0.6.3
 Flask-Mail==0.10.0
@@ -25,14 +25,14 @@ itsdangerous==2.2.0
 Jinja2==3.1.6
 linkify-it-py==2.2.0
 Mako==1.4.3
-markdown-it-py==4.2.0
+markdown-it-py==4.3.0
 MarkupSafe==3.0.4
-mdit-py-plugins==0.6.1
+mdit-py-plugins==0.7.0
 mdurl==0.1.2
 msgspec==0.22.0
-nh3==0.3.7
+nh3==0.3.8
 packaging==26.3
-pillow==12.3.0
+pillow==13.0.0
 psutil==6.1.1
 Pygments==2.21.0
 PyMySQL==1.1.1
@@ -46,4 +46,4 @@ tomli_w==1.2.0
 typing_extensions==4.16.0
 urllib3==2.8.0
 Werkzeug==3.1.9
-WTForms==3.2.2
+WTForms==3.3.2
