@@ -31,8 +31,10 @@ services:
       - CMD
       - python3
       - -c
-      - import http.client as h; c = h.HTTPConnection('127.0.0.1', 5000, timeout=4);
-        c.request('GET', '/'); raise SystemExit(c.getresponse().status >= 500)
+      - "import http.client as h\ndef status(path):\n    c = h.HTTPConnection('127.0.0.1',\
+        \ 5000, timeout=4)\n    c.request('GET', path)\n    return c.getresponse().status\n\
+        ready = status('/readyz')\nok = ready == 200 if ready in (200, 503) else status('/')\
+        \ < 500\nraise SystemExit(not ok)\n"
       interval: 30s
       timeout: 5s
       retries: 3
@@ -57,7 +59,7 @@ services:
       start_period: 10s
     restart: unless-stopped
   splent_feature_redis:
-    image: redis:7.4.12@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+    image: redis:7.4
     restart: always
     ports:
     - ${REDIS_HOST_PORT}:6379
@@ -66,7 +68,6 @@ services:
       context: features/splent_feature_nginx
       dockerfile: Dockerfile.prod
     image: splent/splent_feature_nginx:latest
-    pull_policy: build
     restart: always
     ports:
     - ${NGINX_HTTP_HOST_PORT}:80
@@ -80,6 +81,7 @@ services:
     - NGINX_UPSTREAM_PORT=${NGINX_UPSTREAM_PORT}
     - NGINX_SERVER_NAME=${NGINX_SERVER_NAME}
     - NGINX_TRUSTED_PROXY_CIDRS=${NGINX_TRUSTED_PROXY_CIDRS:-}
+    pull_policy: build
   splent_feature_autodeploy:
     build:
       context: features/splent_feature_autodeploy

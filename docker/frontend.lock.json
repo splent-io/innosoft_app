@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "product": "innosoft_app",
+  "shell": {
+    "source": "src/innosoft_app/static/js/app.js",
+    "provides": {
+      "bootstrap": {
+        "kind": "lib",
+        "global": "bootstrap",
+        "version": "5.2.0",
+        "from": "src/innosoft_app/static/js/app.js"
+      },
+      "bootstrap-css": {
+        "kind": "css",
+        "version": "5.2.0",
+        "from": "src/innosoft_app/static/css/app.css"
+      },
+      "icons": {
+        "kind": "icons",
+        "set": "feather",
+        "from": "src/innosoft_app/static/js/app.js"
+      }
+    }
+  },
+  "features": {},
+  "legacy": [
+    "splent_feature_about",
+    "splent_feature_auth",
+    "splent_feature_contact",
+    "splent_feature_edition_staff",
+    "splent_feature_editions",
+    "splent_feature_events",
+    "splent_feature_legal",
+    "splent_feature_media",
+    "splent_feature_partners",
+    "splent_feature_post",
+    "splent_feature_settings",
+    "splent_feature_survey",
+    "splent_feature_team"
+  ]
+}
