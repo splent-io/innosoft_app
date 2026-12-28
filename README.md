@@ -6,7 +6,9 @@ The website of the InnoSoft Days, with its editions, events, team and partners. 
 
 You need Docker, Git and Make. On Windows, run everything inside WSL.
 
-**1. Prepare the workspace.** The last command opens the SPLENT terminal. If you
+### 1. Prepare the workspace
+
+The last command opens the SPLENT terminal. If you
 already have a workspace, only clone the product in it.
 
 ```bash
@@ -18,7 +20,9 @@ git clone https://git.splent.io/splent-io/innosoft_app.git
 cd splent_cli && make setup
 ```
 
-**2. Start the product.** Run these in the SPLENT terminal. The first time takes
+### 2. Start the product
+
+Run these in the SPLENT terminal. The first time takes
 a few minutes. The last one prints the address to open.
 
 ```bash
@@ -32,7 +36,7 @@ splent product:port
 You need a Linux server with Docker and Git. The image is already built, so
 SPLENT is not installed there.
 
-**1. Download it.**
+### 1. Download it
 
 ```bash
 git clone https://git.splent.io/splent-io/innosoft_app.git
@@ -40,7 +44,9 @@ cd innosoft_app/deploy
 cp .env.example .env
 ```
 
-**2. Set it up.** This gives a random value to every required password that is
+### 2. Set it up
+
+This gives a random value to every required password that is
 still empty. If `.env` has an empty `NGINX_SERVER_NAME`, write your domain in it.
 
 ```bash
@@ -49,21 +55,27 @@ for v in $(grep -A1 "^# required" .env | grep -oE "^[A-Z_]+_(SECRET|KEY|PASSWORD
 done
 ```
 
-**3. Start it.** In a minute it answers on the server at
+### 3. Start it
+
+In a minute it answers on the server at
 `http://localhost:5800`.
 
 ```bash
 docker compose up -d
 ```
 
-**4. Create your account.** It starts with no users. Write your own address, and
+### 4. Create your account
+
+It starts with no users. Write your own address, and
 it asks for a password.
 
 ```bash
 docker compose exec innosoft_app_web_deploy splent feature:auth create-user you@example.com --role admin
 ```
 
-To update it later, run these in the same folder.
+### Update it later
+
+Run these in the same folder.
 
 ```bash
 git pull
