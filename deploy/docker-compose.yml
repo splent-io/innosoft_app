@@ -15,9 +15,12 @@ services:
     container_name: innosoft_app_web_deploy
     env_file:
     - .env
+    environment:
+      SPLENT_STORAGE_DIR: ${SPLENT_STORAGE_DIR:-/workspace/innosoft_app/storage}
     ports:
     - ${SPLENT_WEB_BIND_HOST:-0.0.0.0}:${SPLENT_WEB_PORT:-5800}:5000
     volumes:
+    - innosoft_app_web_deploy_storage:${SPLENT_STORAGE_DIR:-/workspace/innosoft_app/storage}
     - innosoft_app_web_deploy_uploads:/workspace/innosoft_app/src/innosoft_app/static/uploads
     - innosoft_app_web_deploy_protected_uploads:${PROTECTED_UPLOADS_DIR:-/workspace/innosoft_app/protected_uploads}
     - innosoft_app_web_deploy_archive:${ARCHIVE_DIR:-/workspace/innosoft_app/archive}
@@ -156,6 +159,7 @@ services:
     pull_policy: build
 volumes:
   innosoft_app_db_deploy_data: null
+  innosoft_app_web_deploy_storage: null
   innosoft_app_web_deploy_uploads: null
   innosoft_app_web_deploy_protected_uploads: null
   innosoft_app_web_deploy_archive: null

@@ -5,6 +5,10 @@ services:
     container_name: innosoft_app_web_deploy
     env_file:
       - ./.env.deploy
+    environment:
+      # Said here too, so a .env written before the storage existed keeps the
+      # app on the volume mounted below.
+      SPLENT_STORAGE_DIR: ${SPLENT_STORAGE_DIR:-/workspace/innosoft_app/storage}
     ports:
       # Host interface for the published web port, taken from
       # SPLENT_WEB_BIND_HOST in .env.deploy (marked user-tunable there, so
@@ -15,7 +19,10 @@ services:
       - "${SPLENT_WEB_BIND_HOST:-0.0.0.0}:5800:5000"
     volumes:
       # Uploaded and generated files live inside the container and are lost
-      # on every redeploy unless they are kept on named volumes.
+      # on every redeploy unless they are kept on named volumes. Each
+      # feature keeps its own under the storage; the others hold the files of
+      # before, which storage:migrate moves into it.
+      - innosoft_app_web_deploy_storage:${SPLENT_STORAGE_DIR:-/workspace/innosoft_app/storage}
       - innosoft_app_web_deploy_uploads:/workspace/innosoft_app/src/innosoft_app/static/uploads
       - innosoft_app_web_deploy_protected_uploads:${PROTECTED_UPLOADS_DIR:-/workspace/innosoft_app/protected_uploads}
       - innosoft_app_web_deploy_archive:${ARCHIVE_DIR:-/workspace/innosoft_app/archive}
@@ -53,6 +60,7 @@ services:
 
 volumes:
   innosoft_app_db_deploy_data:
+  innosoft_app_web_deploy_storage:
   innosoft_app_web_deploy_uploads:
   innosoft_app_web_deploy_protected_uploads:
   innosoft_app_web_deploy_archive:
