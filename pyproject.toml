@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "innosoft_app"
 version = "0.1.2"
-description = "innosoft_app is an app built with SPLENT (https://www.splent.io)"
+description = "The website of the InnoSoft Days, with its editions, events, team and partners."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []
