@@ -41,6 +41,8 @@ run_step () {
   local step="$1"
   local script="$2"
 
+  local started=$SECONDS
+
   echo ""
   echo "  [$step]"
   bash "$script"
@@ -49,7 +51,7 @@ run_step () {
   echo "  FAIL [$step] (rc=$rc)"
   exit $rc
   fi
-  echo "  ok [$step]"
+  echo "  ok [$step] ($((SECONDS - started))s)"
 }
 
 # The container's settings are its environment, which the deploy bundle hands
@@ -62,7 +64,10 @@ run_step "02_0_db_wait"             "/workspace/innosoft_app/scripts/02_0_db_wai
 run_step "02_2_db_splent_migrations" "/workspace/innosoft_app/scripts/02_2_db_create_splent_migrations.sh"
 run_step "03_init_migrations"       "/workspace/innosoft_app/scripts/03_initialize_migrations.sh"
 run_step "04_handle_migrations"     "/workspace/innosoft_app/scripts/04_handle_migrations.sh"
-run_step "05_1_start_app_prod"      "/workspace/innosoft_app/scripts/05_1_start_app_prod.sh"
 
+# In this shell's place, not under it: `docker stop` signals the container's
+# main process only, and gunicorn has to hear it to finish the requests it is
+# answering. A shell in between would keep the signal to itself.
 echo ""
-echo "  entrypoint finished"
+echo "  [05_1_start_app_prod]"
+exec bash "/workspace/innosoft_app/scripts/05_1_start_app_prod.sh"

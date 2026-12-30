@@ -1,8 +1,8 @@
 name: innosoft_app_deploy
 x-required:
-  REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required, set it in .env}
   NGINX_SERVER_NAME: ${NGINX_SERVER_NAME:?NGINX_SERVER_NAME is required, set it in
     .env}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required, set it in .env}
   AUTODEPLOY_SECRET: ${AUTODEPLOY_SECRET:?AUTODEPLOY_SECRET is required, set it in
     .env}
   SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required, set it in .env}
@@ -64,24 +64,6 @@ services:
       retries: 30
       start_period: 10s
     restart: unless-stopped
-  splent_feature_redis:
-    image: redis:7.4.12@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
-    restart: always
-    command:
-    - redis-server
-    - --requirepass
-    - ${REDIS_PASSWORD:?REDIS_PASSWORD is required, set it in .env}
-    environment:
-      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD is required, set it in .env}
-    volumes:
-    - redis_data:/data
-    healthcheck:
-      test:
-      - CMD-SHELL
-      - redis-cli ping 2>/dev/null | grep -q PONG
-      interval: 10s
-      timeout: 5s
-      retries: 12
   splent_feature_nginx:
     build:
       context: features/splent_feature_nginx
@@ -117,6 +99,24 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+  splent_feature_redis:
+    image: redis:7.4.12@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+    restart: always
+    command:
+    - redis-server
+    - --requirepass
+    - ${REDIS_PASSWORD:?REDIS_PASSWORD is required, set it in .env}
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD is required, set it in .env}
+    volumes:
+    - redis_data:/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - redis-cli ping 2>/dev/null | grep -q PONG
+      interval: 10s
+      timeout: 5s
+      retries: 12
   splent_feature_autodeploy:
     build:
       context: features/splent_feature_autodeploy
@@ -163,7 +163,7 @@ volumes:
   innosoft_app_web_deploy_uploads: null
   innosoft_app_web_deploy_protected_uploads: null
   innosoft_app_web_deploy_archive: null
-  redis_data: null
   letsencrypt: null
   certbot_webroot: null
+  redis_data: null
   autodeploy_data: null

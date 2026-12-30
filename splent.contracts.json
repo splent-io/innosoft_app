@@ -1,319 +1,39 @@
 {
   "format": 1,
   "features": {
-    "splent_feature_redis": {
-      "entry": "splent_io/splent_feature_redis@v1.7.1",
-      "extensible": {
-        "services": [],
-        "templates": [],
-        "models": [],
-        "hooks": [],
-        "routes": true
-      },
-      "config_schema": {
-        "REDIS_URL": {
-          "type": "str",
-          "bind": "deploy",
-          "default": "redis://localhost:6379",
-          "pattern": "(redis|rediss|unix)://.+",
-          "help": "How the app reaches the server. The feature's docker/.env points it at its own; REDIS_PASSWORD goes into it unless it names credentials."
-        },
-        "REDIS_PASSWORD": {
-          "type": "secret",
-          "bind": "deploy",
-          "help": "The password of the server this feature runs. Empty in development."
-        },
-        "REDIS_SESSION_DB": {
-          "type": "int",
-          "bind": "deploy",
-          "default": 0,
-          "min": 0,
-          "help": "Logical database of the sessions."
-        },
-        "REDIS_TASKS_DB": {
-          "type": "int",
-          "bind": "deploy",
-          "default": 1,
-          "min": 0,
-          "help": "Logical database of background tasks and their queue."
-        },
-        "REDIS_CACHE_DB": {
-          "type": "int",
-          "bind": "deploy",
-          "default": 2,
-          "min": 0,
-          "help": "Logical database of caches, which may be flushed at any time."
+    "splent_feature_edition_staff": {
+      "entry": "splent_io/splent_feature_edition_staff@v0.3.2",
+      "refinement": {
+        "refines": "splent_feature_events",
+        "extends": {
+          "models": [
+            {
+              "target": "Event",
+              "mixin": "EventOwnerMixin"
+            }
+          ]
         }
-      }
-    },
-    "splent_feature_session_redis": {
-      "entry": "splent_io/splent_feature_session_redis@v1.1.2",
-      "extensible": {
-        "services": [],
-        "templates": [],
-        "models": [],
-        "hooks": [],
-        "routes": false
-      }
-    },
-    "splent_feature_nginx": {
-      "entry": "splent_io/splent_feature_nginx@v1.7.1",
-      "extensible": {
-        "services": [],
-        "templates": [],
-        "models": [],
-        "hooks": [
-          "layout.authenticated_sidebar"
-        ],
-        "routes": true
       },
-      "config_schema": {
-        "SPLENT_TRUSTED_PROXIES": {
-          "type": "int",
-          "bind": "deploy",
-          "default": 1,
-          "min": 0,
-          "help": "The proxies the app trusts for X-Forwarded-*: 1, nginx, whether nginx is the edge or sits behind a TLS terminator."
-        }
-      }
-    },
-    "splent_feature_contact": {
-      "entry": "splent_io/splent_feature_contact@v0.2.1",
       "extensible": {
         "services": [
-          "ContactService"
+          "EditionStaffService"
         ],
         "templates": [
-          "contact/admin/list.html",
-          "contact/index.html"
+          "edition_staff/admin/edition.html",
+          "edition_staff/admin/index.html",
+          "edition_staff/index.html"
         ],
         "models": [
-          "ContactMessage"
-        ],
-        "hooks": [
-          "contact.map",
-          "layout.authenticated_sidebar"
-        ],
-        "routes": false
-      }
-    },
-    "splent_feature_mail": {
-      "entry": "splent_io/splent_feature_mail@v1.4.4",
-      "extensible": {
-        "services": [
-          "MailService"
-        ],
-        "templates": [],
-        "models": [],
-        "hooks": [],
-        "routes": true
-      }
-    },
-    "splent_feature_cloudflare": {
-      "entry": "splent_io/splent_feature_cloudflare@v0.1.5",
-      "extensible": {
-        "services": [
-          "CaptchaService"
-        ],
-        "templates": [
-          "cloudflare/admin/settings.html"
-        ],
-        "models": [],
-        "hooks": [
-          "layout.authenticated_sidebar"
-        ],
-        "routes": false
-      }
-    },
-    "splent_feature_events": {
-      "entry": "splent_io/splent_feature_events@v0.4.0",
-      "extensible": {
-        "services": [
-          "EventsService"
-        ],
-        "templates": [
-          "events/admin/form.html",
-          "events/admin/list.html",
-          "events/detail.html",
-          "events/hooks/home_section.html",
-          "events/index.html",
-          "events/list.html"
-        ],
-        "models": [
-          "Event"
-        ],
-        "hooks": [
-          "events.admin.form.fields",
-          "events.admin.list.actions",
-          "events.admin.list.event_meta",
-          "events.detail.before_meta",
-          "events.list.content",
-          "events.list.hero",
-          "events.list.title",
-          "home.section",
-          "layout.authenticated_sidebar"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_partners": {
-      "entry": "splent_io/splent_feature_partners@v0.4.0",
-      "extensible": {
-        "services": [
-          "PartnersService"
-        ],
-        "templates": [
-          "partners/admin/form.html",
-          "partners/admin/list.html",
-          "partners/index.html",
-          "partners/strip.html"
-        ],
-        "models": [
-          "Partner"
-        ],
-        "hooks": [
-          "home.section",
-          "layout.authenticated_sidebar"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_team": {
-      "entry": "splent_io/splent_feature_team@v0.4.0",
-      "extensible": {
-        "services": [
-          "TeamService"
-        ],
-        "templates": [
-          "team/admin/form.html",
-          "team/admin/list.html",
-          "team/admin/roles.html",
-          "team/detail.html",
-          "team/index.html",
-          "team/list.html"
-        ],
-        "models": [
-          "Role",
-          "TeamMember"
+          "EditionStaff"
         ],
         "hooks": [
           "layout.authenticated_sidebar"
         ],
-        "routes": true
-      }
-    },
-    "splent_feature_public": {
-      "entry": "splent_io/splent_feature_public@v1.8.0",
-      "extensible": {
-        "services": [],
-        "templates": [
-          "public/index.html"
-        ],
-        "models": [],
-        "hooks": [
-          "home.hero",
-          "home.section",
-          "layout.sidebar.top"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_about": {
-      "entry": "splent_io/splent_feature_about@v0.3.0",
-      "extensible": {
-        "services": [
-          "AboutService"
-        ],
-        "templates": [
-          "about/admin/form.html",
-          "about/admin/list.html",
-          "about/index.html"
-        ],
-        "models": [
-          "AboutSection"
-        ],
-        "hooks": [
-          "layout.authenticated_sidebar"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_legal": {
-      "entry": "splent_io/splent_feature_legal@v0.1.2",
-      "extensible": {
-        "services": [
-          "LegalService"
-        ],
-        "templates": [
-          "hooks/footer_links.html",
-          "legal/admin/form.html",
-          "legal/admin/list.html",
-          "legal/page.html"
-        ],
-        "models": [
-          "LegalPage"
-        ],
-        "hooks": [
-          "layout.authenticated_sidebar",
-          "layout.footer"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_map": {
-      "entry": "splent_io/splent_feature_map@v0.2.1",
-      "extensible": {
-        "services": [],
-        "templates": [
-          "map/embed.html"
-        ],
-        "models": [],
-        "hooks": [
-          "contact.map"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_post": {
-      "entry": "splent_io/splent_feature_post@v0.6.1",
-      "extensible": {
-        "services": [
-          "PostService"
-        ],
-        "templates": [
-          "post/admin/form.html",
-          "post/admin/list.html",
-          "post/detail.html",
-          "post/home_latest.html",
-          "post/index.html",
-          "post/list.html"
-        ],
-        "models": [
-          "Category",
-          "Post"
-        ],
-        "hooks": [
-          "home.section",
-          "layout.authenticated_sidebar",
-          "post.comments"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_skin_arcade": {
-      "entry": "splent_io/splent_feature_skin_arcade@v0.3.0",
-      "extensible": {
-        "services": [],
-        "templates": [
-          "skin_arcade/index.html"
-        ],
-        "models": [],
-        "hooks": [],
         "routes": true
       }
     },
     "splent_feature_editions": {
-      "entry": "splent_io/splent_feature_editions@v0.1.0",
+      "entry": "splent_io/splent_feature_editions@v0.6.1",
       "refinement": {
         "refines": "splent_feature_events",
         "extends": {
@@ -364,39 +84,82 @@
         "routes": true
       }
     },
-    "splent_feature_edition_staff": {
-      "entry": "splent_io/splent_feature_edition_staff@v0.1.0",
-      "refinement": {
-        "refines": "splent_feature_events",
-        "extends": {
-          "models": [
-            {
-              "target": "Event",
-              "mixin": "EventOwnerMixin"
-            }
-          ]
-        }
-      },
+    "splent_feature_events": {
+      "entry": "splent_io/splent_feature_events@v0.8.2",
       "extensible": {
         "services": [
-          "EditionStaffService"
+          "EventsService"
         ],
         "templates": [
-          "edition_staff/admin/edition.html",
-          "edition_staff/admin/index.html",
-          "edition_staff/index.html"
+          "events/admin/form.html",
+          "events/admin/list.html",
+          "events/detail.html",
+          "events/hooks/home_section.html",
+          "events/index.html",
+          "events/list.html"
         ],
         "models": [
-          "EditionStaff"
+          "Event"
         ],
         "hooks": [
+          "events.admin.form.fields",
+          "events.admin.list.actions",
+          "events.admin.list.event_meta",
+          "events.detail.before_meta",
+          "events.list.content",
+          "events.list.hero",
+          "events.list.title",
+          "home.section",
           "layout.authenticated_sidebar"
         ],
         "routes": true
       }
     },
+    "splent_feature_public": {
+      "entry": "splent_io/splent_feature_public@v1.13.0",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "public/index.html"
+        ],
+        "models": [],
+        "hooks": [
+          "home.aside",
+          "home.hero",
+          "home.section",
+          "layout.sidebar.top"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "PUBLIC_SIDEBAR_HOME_LINK": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": true,
+          "help": "The Home entry at the top of the product sidebar. Deprecated: hide home in [tool.splent.layout.menu] instead."
+        },
+        "PUBLIC_HOME_TITLE": {
+          "type": "str",
+          "bind": "derivation",
+          "default": "",
+          "help": "The home page's title. Empty keeps the site's name and tagline."
+        }
+      }
+    },
+    "splent_feature_skin_arcade": {
+      "entry": "splent_io/splent_feature_skin_arcade@v0.4.0",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "skin_arcade/index.html"
+        ],
+        "models": [],
+        "hooks": [],
+        "routes": true
+      }
+    },
     "splent_feature_survey": {
-      "entry": "splent_io/splent_feature_survey@v0.1.0",
+      "entry": "splent_io/splent_feature_survey@v0.5.0",
       "extensible": {
         "services": [
           "SurveyService"
@@ -422,8 +185,287 @@
         "routes": true
       }
     },
+    "splent_feature_session_redis": {
+      "entry": "splent_io/splent_feature_session_redis@v1.3.1",
+      "extensible": {
+        "services": [],
+        "templates": [],
+        "models": [],
+        "hooks": [],
+        "routes": true
+      }
+    },
+    "splent_feature_nginx": {
+      "entry": "splent_io/splent_feature_nginx@v1.7.1",
+      "extensible": {
+        "services": [],
+        "templates": [],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "SPLENT_TRUSTED_PROXIES": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 1,
+          "min": 0,
+          "help": "The proxies the app trusts for X-Forwarded-*: 1, nginx, whether nginx is the edge or sits behind a TLS terminator."
+        }
+      }
+    },
+    "splent_feature_redis": {
+      "entry": "splent_io/splent_feature_redis@v1.7.1",
+      "extensible": {
+        "services": [],
+        "templates": [],
+        "models": [],
+        "hooks": [],
+        "routes": true
+      },
+      "config_schema": {
+        "REDIS_URL": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "redis://localhost:6379",
+          "pattern": "(redis|rediss|unix)://.+",
+          "help": "How the app reaches the server. The feature's docker/.env points it at its own; REDIS_PASSWORD goes into it unless it names credentials."
+        },
+        "REDIS_PASSWORD": {
+          "type": "secret",
+          "bind": "deploy",
+          "help": "The password of the server this feature runs. Empty in development."
+        },
+        "REDIS_SESSION_DB": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 0,
+          "min": 0,
+          "help": "Logical database of the sessions."
+        },
+        "REDIS_TASKS_DB": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 1,
+          "min": 0,
+          "help": "Logical database of background tasks and their queue."
+        },
+        "REDIS_CACHE_DB": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 2,
+          "min": 0,
+          "help": "Logical database of caches, which may be flushed at any time."
+        }
+      }
+    },
+    "splent_feature_partners": {
+      "entry": "splent_io/splent_feature_partners@v0.10.1",
+      "extensible": {
+        "services": [
+          "PartnersService"
+        ],
+        "templates": [
+          "partners/admin/form.html",
+          "partners/admin/list.html",
+          "partners/index.html",
+          "partners/strip.html"
+        ],
+        "models": [
+          "Partner"
+        ],
+        "hooks": [
+          "home.section",
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_legal": {
+      "entry": "splent_io/splent_feature_legal@v0.5.3",
+      "extensible": {
+        "services": [
+          "LegalService"
+        ],
+        "templates": [
+          "hooks/footer_links.html",
+          "legal/accept.html",
+          "legal/accepted.html",
+          "legal/admin/document.html",
+          "legal/admin/form.html",
+          "legal/admin/list.html",
+          "legal/admin/version.html",
+          "legal/admin/version_form.html",
+          "legal/page.html",
+          "legal/versions.html"
+        ],
+        "models": [
+          "LegalAcceptance",
+          "LegalDocument",
+          "LegalDocumentText",
+          "LegalDocumentVersion"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar",
+          "layout.footer"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "LEGAL_ACCEPTANCE_GATE": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": true,
+          "help": "Whether an account with a required text to accept is sent to /legal/accept before any other page."
+        },
+        "LEGAL_GATE_OPEN_ENDPOINTS": {
+          "type": "list",
+          "bind": "derivation",
+          "default": [],
+          "pattern": "[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*",
+          "help": "Endpoints (blueprint.view) such an account may still open."
+        }
+      }
+    },
+    "splent_feature_about": {
+      "entry": "splent_io/splent_feature_about@v0.6.2",
+      "extensible": {
+        "services": [
+          "AboutService"
+        ],
+        "templates": [
+          "about/admin/form.html",
+          "about/admin/list.html",
+          "about/index.html"
+        ],
+        "models": [
+          "AboutSection"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      }
+    },
+    "splent_feature_contact": {
+      "entry": "splent_io/splent_feature_contact@v0.5.2",
+      "extensible": {
+        "services": [
+          "ContactService"
+        ],
+        "templates": [
+          "contact/admin/list.html",
+          "contact/index.html"
+        ],
+        "models": [
+          "ContactMessage"
+        ],
+        "hooks": [
+          "contact.map",
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "CONTACT_MAX_PER_HOUR": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 5,
+          "min": 0,
+          "help": "Messages one address may send an hour. 0 for no limit."
+        }
+      }
+    },
+    "splent_feature_map": {
+      "entry": "splent_io/splent_feature_map@v0.3.0",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "map/embed.html"
+        ],
+        "models": [],
+        "hooks": [
+          "contact.map"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "MAP_PROVIDER": {
+          "type": "enum",
+          "bind": "runtime",
+          "default": "google",
+          "help": "Which embed the map renders. Google needs only the place; OpenStreetMap needs latitude and longitude.",
+          "choices": [
+            "google",
+            "openstreetmap"
+          ]
+        },
+        "MAP_QUERY": {
+          "type": "str",
+          "bind": "runtime",
+          "default": "",
+          "help": "The place as the Google search understands it, such as an organisation name and city."
+        },
+        "MAP_LAT": {
+          "type": "str",
+          "bind": "runtime",
+          "default": "",
+          "pattern": "-?[0-9]{1,2}(\\.[0-9]+)?",
+          "help": "Latitude in decimal degrees, for the OpenStreetMap embed."
+        },
+        "MAP_LNG": {
+          "type": "str",
+          "bind": "runtime",
+          "default": "",
+          "pattern": "-?[0-9]{1,3}(\\.[0-9]+)?",
+          "help": "Longitude in decimal degrees, for the OpenStreetMap embed."
+        },
+        "MAP_ZOOM": {
+          "type": "int",
+          "bind": "runtime",
+          "default": 16,
+          "min": 0,
+          "max": 21,
+          "help": "Map zoom level. 16 shows a neighbourhood."
+        },
+        "MAP_ADDRESS": {
+          "type": "str",
+          "bind": "runtime",
+          "default": "",
+          "help": "The address line shown under the map. Empty shows none."
+        }
+      }
+    },
+    "splent_feature_post": {
+      "entry": "splent_io/splent_feature_post@v0.11.3",
+      "extensible": {
+        "services": [
+          "PostService"
+        ],
+        "templates": [
+          "post/admin/form.html",
+          "post/admin/list.html",
+          "post/detail.html",
+          "post/home_latest.html",
+          "post/index.html",
+          "post/list.html"
+        ],
+        "models": [
+          "Category",
+          "Post"
+        ],
+        "hooks": [
+          "home.section",
+          "layout.authenticated_sidebar",
+          "post.comments"
+        ],
+        "routes": true
+      }
+    },
     "splent_feature_media": {
-      "entry": "splent_io/splent_feature_media@v0.9.1",
+      "entry": "splent_io/splent_feature_media@v0.17.0",
       "extensible": {
         "services": [
           "MediaService"
@@ -432,8 +474,7 @@
           "media/admin.html",
           "media/admin_detail.html",
           "media/gallery.html",
-          "media/hooks/home_section.html",
-          "media/index.html"
+          "media/hooks/home_section.html"
         ],
         "models": [
           "MediaItem"
@@ -443,10 +484,292 @@
           "layout.authenticated_sidebar"
         ],
         "routes": true
+      },
+      "config_schema": {
+        "MEDIA_PUBLIC_GALLERY": {
+          "type": "bool",
+          "bind": "runtime",
+          "default": true,
+          "label": "Public gallery",
+          "help": "The gallery page at /media, browsable by anyone. Off answers 404 so visitors cannot enumerate the library."
+        },
+        "MEDIA_NAV_LABEL": {
+          "type": "text",
+          "bind": "derivation",
+          "default": "",
+          "help": "Main-nav label for the gallery page. Empty keeps it out of the nav."
+        },
+        "MEDIA_HOME_COUNT": {
+          "type": "int",
+          "bind": "runtime",
+          "default": 0,
+          "min": 0,
+          "label": "Photos on the homepage",
+          "help": "How many of the latest public photos the homepage shows. Zero hides the section."
+        },
+        "MEDIA_GALLERY_VIEW": {
+          "type": "enum",
+          "bind": "runtime",
+          "default": "grid",
+          "label": "Default gallery view",
+          "choices": [
+            "grid",
+            "mosaic"
+          ]
+        },
+        "MEDIA_GALLERY_PAGE_SIZE": {
+          "type": "int",
+          "bind": "runtime",
+          "default": 48,
+          "min": 1,
+          "label": "Photos per scroll page"
+        },
+        "MEDIA_SLIDESHOW_SECONDS": {
+          "type": "int",
+          "bind": "runtime",
+          "default": 4,
+          "min": 1,
+          "label": "Slideshow interval (seconds)"
+        },
+        "MEDIA_UPLOAD_IN_GALLERY": {
+          "type": "bool",
+          "bind": "runtime",
+          "default": true,
+          "label": "New uploads go to the gallery"
+        },
+        "MEDIA_MAX_UPLOAD_SIZE": {
+          "type": "size",
+          "bind": "deploy",
+          "default": 104857600,
+          "help": "Largest file the library accepts, as 100M, 1G or a number of bytes. 0 means no limit."
+        },
+        "PROTECTED_UPLOADS_DIR": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "help": "Where files that are not public live. Empty means the framework's default."
+        },
+        "PROTECTED_FILES_ACCEL_PREFIX": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "pattern": "/.+",
+          "help": "Internal nginx prefix for X-Accel-Redirect. Empty streams the file through Python."
+        }
+      }
+    },
+    "splent_feature_team": {
+      "entry": "splent_io/splent_feature_team@v0.13.2",
+      "extensible": {
+        "services": [
+          "TeamService"
+        ],
+        "templates": [
+          "team/admin/form.html",
+          "team/admin/list.html",
+          "team/admin/role_form.html",
+          "team/admin/roles.html",
+          "team/detail.html",
+          "team/list.html"
+        ],
+        "models": [
+          "Role",
+          "TeamMember"
+        ],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "TEAM_SHOW_EMPTY_ROLES": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": false,
+          "help": "Whether /team also lists the roles with no published member."
+        },
+        "TEAM_CARD_EMAIL_ADDRESS": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": false,
+          "help": "Whether a member's card shows the address itself instead of the word Email."
+        }
+      }
+    },
+    "splent_feature_mail": {
+      "entry": "splent_io/splent_feature_mail@v1.10.1",
+      "extensible": {
+        "services": [
+          "MailService"
+        ],
+        "templates": [
+          "mail/admin/outbox.html"
+        ],
+        "models": [
+          "MailOutbox"
+        ],
+        "hooks": [],
+        "routes": true
+      },
+      "config_schema": {
+        "MAIL_HOST": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "localhost",
+          "help": "The SMTP server mail goes through."
+        },
+        "MAIL_PORT": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 1025,
+          "min": 1,
+          "max": 65535,
+          "help": "Its port: 587 with STARTTLS, 465 with TLS from the start."
+        },
+        "MAIL_USE_TLS": {
+          "type": "bool",
+          "bind": "deploy",
+          "default": false,
+          "help": "STARTTLS on a plain connection, with the server's certificate checked."
+        },
+        "MAIL_USE_SSL": {
+          "type": "bool",
+          "bind": "deploy",
+          "default": false,
+          "help": "TLS from the first byte, with the server's certificate checked. Not with MAIL_USE_TLS."
+        },
+        "MAIL_TLS_VERIFY": {
+          "type": "bool",
+          "bind": "deploy",
+          "default": true,
+          "help": "Whether the server's certificate and name are checked. Off only in development with MailHog."
+        },
+        "MAIL_USERNAME": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "help": "The account the app signs in to the server with. Empty sends without signing in."
+        },
+        "MAIL_PASSWORD": {
+          "type": "secret",
+          "bind": "deploy",
+          "help": "The password of MAIL_USERNAME on the server."
+        },
+        "MAIL_FROM": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "no-reply@localhost",
+          "pattern": ".+@.+",
+          "help": "The address a recipient sees and may reply to."
+        },
+        "MAIL_TIMEOUT": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 10,
+          "min": 1,
+          "max": 300,
+          "help": "Seconds each exchange with the server may take."
+        },
+        "MAIL_OUTBOX_KEEP_DAYS": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 30,
+          "min": 1,
+          "help": "Days a mail sent or given up on stays in the outbox."
+        },
+        "MAIL_LAYOUT": {
+          "type": "enum",
+          "bind": "derivation",
+          "default": "",
+          "help": "Empty sends a text mail alone; branded adds an HTML part in the site's colours.",
+          "choices": [
+            "",
+            "branded"
+          ]
+        }
+      },
+      "schedule": {
+        "retry": {
+          "command": "retry",
+          "cron": "*/15 * * * *",
+          "timeout": 840,
+          "help": "Send again what lost its retries."
+        },
+        "purge": {
+          "command": "purge",
+          "cron": "20 4 * * *",
+          "timeout": 1800,
+          "help": "Drop the outbox entries older than MAIL_OUTBOX_KEEP_DAYS."
+        }
+      }
+    },
+    "splent_feature_captcha": {
+      "entry": "splent_io/splent_feature_captcha@v0.3.0",
+      "extensible": {
+        "services": [
+          "CaptchaService"
+        ],
+        "templates": [],
+        "models": [],
+        "hooks": [
+          "auth.login.form_fields",
+          "reset.form_fields",
+          "signup.form_fields"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "CAPTCHA_PROTECTED_FORMS": {
+          "type": "list",
+          "bind": "derivation",
+          "default": [
+            "signup"
+          ],
+          "label": "Protected forms",
+          "help": "The forms whose submissions are checked, by the name of their signal",
+          "choices": [
+            "signup",
+            "login",
+            "reset",
+            "contact",
+            "comment",
+            "careers"
+          ],
+          "uvl": true
+        }
+      }
+    },
+    "splent_feature_cloudflare": {
+      "entry": "splent_io/splent_feature_cloudflare@v0.5.1",
+      "extensible": {
+        "services": [
+          "CloudflareService"
+        ],
+        "templates": [
+          "cloudflare/admin/settings.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "TURNSTILE_SITE_KEY": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "1x00000000000000000000AA",
+          "help": "The Turnstile site key. Cloudflare's public test key by default, for development only."
+        },
+        "TURNSTILE_SECRET_KEY": {
+          "type": "secret",
+          "bind": "deploy",
+          "help": "The Turnstile secret key. Empty uses Cloudflare's public test secret, which keeps no bot out."
+        }
       }
     },
     "splent_feature_autodeploy": {
-      "entry": "splent_io/splent_feature_autodeploy@v0.5.1",
+      "entry": "splent_io/splent_feature_autodeploy@v0.6.0",
       "extensible": {
         "services": [
           "AutodeployService"
@@ -497,15 +820,14 @@
       }
     },
     "splent_feature_settings": {
-      "entry": "splent_io/splent_feature_settings@v0.4.3",
+      "entry": "splent_io/splent_feature_settings@v0.9.0",
       "extensible": {
         "services": [
           "SettingsService"
         ],
         "templates": [
           "settings/admin/feature.html",
-          "settings/admin/index.html",
-          "settings/index.html"
+          "settings/admin/index.html"
         ],
         "models": [
           "Setting"
@@ -516,17 +838,108 @@
         "routes": true
       }
     },
+    "splent_feature_theme": {
+      "entry": "splent_io/splent_feature_theme@v0.20.0",
+      "extensible": {
+        "services": [],
+        "templates": [
+          "blocks/breadcrumb.html",
+          "blocks/hero.html",
+          "errors/404.html",
+          "errors/500.html",
+          "public_base.html",
+          "theme/admin/appearance.html",
+          "theme/admin/menus.html"
+        ],
+        "models": [],
+        "hooks": [
+          "layout.authenticated_sidebar",
+          "layout.body_start",
+          "layout.footer",
+          "layout.head",
+          "layout.hero",
+          "layout.nav",
+          "layout.nav.end",
+          "layout.scripts"
+        ],
+        "routes": true
+      },
+      "config_schema": {
+        "SITE_NAME": {
+          "type": "str",
+          "bind": "runtime",
+          "default": "",
+          "label": "Site name",
+          "help": "What the site calls itself in its header, the browser tab and the footer. Empty falls back to the package name."
+        },
+        "SITE_TAGLINE": {
+          "type": "str",
+          "bind": "runtime",
+          "default": "",
+          "label": "Tagline",
+          "help": "The line under the site's name."
+        },
+        "SITE_BRAND_MODE": {
+          "type": "enum",
+          "bind": "runtime",
+          "default": "both",
+          "label": "Header brand",
+          "choices": [
+            "both",
+            "logo",
+            "text"
+          ]
+        },
+        "SITE_LOGO_SIZE": {
+          "type": "int",
+          "bind": "runtime",
+          "default": 40,
+          "min": 16,
+          "max": 200,
+          "label": "Logo height (px)"
+        },
+        "SITE_LOGO": {
+          "type": "str",
+          "bind": "runtime",
+          "default": "",
+          "label": "Logo",
+          "help": "A path inside the product's static folder, like media/logos/logo.svg. Empty draws no logo."
+        },
+        "THEME_TOKENS": {
+          "type": "map",
+          "bind": "derivation",
+          "default": {},
+          "help": "The palette and fonts over the theme's defaults, token name to CSS value. A token the theme does not have stops the boot."
+        },
+        "SITE_BREADCRUMBS": {
+          "type": "enum",
+          "bind": "runtime",
+          "default": "deep",
+          "label": "Breadcrumbs",
+          "choices": [
+            "deep",
+            "all",
+            "off"
+          ]
+        }
+      }
+    },
     "splent_feature_auth": {
-      "entry": "splent_io/splent_feature_auth@v1.19.4",
+      "entry": "splent_io/splent_feature_auth@v1.30.1",
       "extensible": {
         "services": [
-          "AuthenticationService"
+          "AuthenticationService",
+          "OneTimeTokenService"
         ],
         "templates": [
           "auth/admin/user_form.html",
           "auth/admin/users.html",
+          "auth/confirm_email.html",
+          "auth/delete_account.html",
           "auth/login_form.html",
+          "auth/logout.html",
           "auth/my_account.html",
+          "auth/reauthenticate.html",
           "hooks/anonymous_sidebar_items.html",
           "hooks/authenticated_sidebar_items.html",
           "hooks/footer_login.html",
@@ -537,12 +950,16 @@
           "hooks/users_sidebar_item.html"
         ],
         "models": [
+          "AuthToken",
           "ThrottleFailure",
           "User"
         ],
         "hooks": [
           "admin.bar.context",
+          "auth.login.error_hint",
           "auth.login.form_footer",
+          "auth.login.providers",
+          "auth.reauthenticate.methods",
           "layout.anonymous_sidebar",
           "layout.authenticated_sidebar",
           "layout.footer",
@@ -552,10 +969,150 @@
           "layout.scripts"
         ],
         "routes": true
+      },
+      "config_schema": {
+        "AUTH_NAV_LOGIN": {
+          "type": "bool",
+          "bind": "runtime",
+          "default": true,
+          "label": "Log in link in the header",
+          "help": "The way in at the far right of the public nav. Off suits a site where staff reach the panel by typing the URL."
+        },
+        "AUTH_FOOTER_LOGIN": {
+          "type": "bool",
+          "bind": "runtime",
+          "default": false,
+          "label": "Log in link in the footer",
+          "help": "A quiet way in from the footer, for sites that keep it out of the nav."
+        },
+        "AUTH_LOGIN_LAYOUT": {
+          "type": "template",
+          "bind": "derivation",
+          "default": "",
+          "help": "The shell the sign-in page renders in. Empty means the application shell."
+        },
+        "AUTH_MIGRATION_LEGACY_ROLE": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "pattern": "admin|staff|user",
+          "help": "The role the migration that introduced roles gives every existing account."
+        },
+        "AUTH_MIGRATION_INACTIVE_ACCOUNTS": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "pattern": "pending|disabled",
+          "help": "What the migration that split active reads an inactive account as: pending (waiting for its link) or disabled. Empty lets it decide."
+        },
+        "AUTH_LANDING_ENDPOINT": {
+          "type": "endpoint",
+          "bind": "derivation",
+          "default": "public.index",
+          "help": "Where logging in and out sends a reader who asked for no page. An endpoint the product does not have sends them to /."
+        },
+        "AUTH_LOGIN_MAX_ATTEMPTS": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 10,
+          "min": 0,
+          "help": "Failed logins allowed from one address against one account in a window. 0 turns the check off."
+        },
+        "AUTH_LOGIN_MAX_ACCOUNT_ATTEMPTS": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 50,
+          "min": 0,
+          "help": "Failed logins allowed against one account from every address together. 0 turns the check off."
+        },
+        "AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 200,
+          "min": 0,
+          "help": "Failed logins allowed from one address against every account together. 0 turns the check off."
+        },
+        "AUTH_LOGIN_WINDOW_SECONDS": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 900,
+          "min": 1,
+          "help": "The window the three budgets are counted over, in seconds."
+        },
+        "AUTH_PASSWORD_MIN_LENGTH": {
+          "type": "int",
+          "bind": "derivation",
+          "default": 8,
+          "min": 8,
+          "max": 128,
+          "help": "The shortest password accepted when one is set: sign-up, reset, My account and the accounts screen."
+        },
+        "AUTH_PASSWORD_CONFIRM": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": false,
+          "help": "Whether the forms that follow the policy ask for a new password twice."
+        },
+        "AUTH_PASSWORD_BREACH_CHECK": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": false,
+          "help": "Whether a password found in a known data breach is refused, asking Have I Been Pwned's range API."
+        },
+        "AUTH_PASSWORD_BREACH_URL": {
+          "type": "url",
+          "bind": "deploy",
+          "default": "https://api.pwnedpasswords.com/range/",
+          "pattern": "https?://.+",
+          "help": "The range API the breach check asks."
+        },
+        "AUTH_PASSWORD_BREACH_TIMEOUT": {
+          "type": "float",
+          "bind": "deploy",
+          "default": 3.0,
+          "min": 0.1,
+          "help": "Seconds the breach check waits before letting the password through."
+        },
+        "AUTH_REAUTH_SECONDS": {
+          "type": "int",
+          "bind": "derivation",
+          "default": 900,
+          "min": 1,
+          "help": "Seconds a sign-in counts as recent for what asks for one."
+        },
+        "AUTH_REMEMBER_DAYS": {
+          "type": "int",
+          "bind": "derivation",
+          "default": 30,
+          "min": 0,
+          "help": "Days a Remember me cookie keeps a browser signed in. 0 takes the box off the login form."
+        },
+        "AUTH_LOGOUT_GET": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": true,
+          "help": "Whether a plain GET of /logout still signs out. auth 2.0 turns it off."
+        },
+        "AUTH_SELF_DELETION": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": true,
+          "help": "Whether a person may delete their own account from My account."
+        },
+        "AUTH_REQUIRE_VERIFIED_EMAIL": {
+          "type": "bool",
+          "bind": "derivation",
+          "help": "Whether an account whose address nobody confirmed is kept out of sign-in. Unset: only when a feature that confirms addresses is installed."
+        },
+        "AUTH_NEW_USER_PASSWORD": {
+          "type": "secret",
+          "bind": "deploy",
+          "help": "The password feature:auth create-user gives the new account when --password is left out, read when the command runs."
+        }
       }
     },
     "splent_feature_admin": {
-      "entry": "splent_io/splent_feature_admin@v1.6.1",
+      "entry": "splent_io/splent_feature_admin@v1.11.1",
       "extensible": {
         "services": [
           "AdminService"
@@ -569,37 +1126,11 @@
         ],
         "models": [],
         "hooks": [
+          "admin.bar.context",
+          "admin.dashboard.cards",
           "layout.authenticated_sidebar",
           "layout.body_start",
           "layout.head.css"
-        ],
-        "routes": true
-      }
-    },
-    "splent_feature_theme": {
-      "entry": "splent_io/splent_feature_theme@v0.13.4",
-      "extensible": {
-        "services": [],
-        "templates": [
-          "blocks/breadcrumb.html",
-          "blocks/hero.html",
-          "errors/404.html",
-          "errors/500.html",
-          "public_base.html",
-          "theme/admin/appearance.html",
-          "theme/admin/menus.html",
-          "theme/index.html"
-        ],
-        "models": [],
-        "hooks": [
-          "layout.authenticated_sidebar",
-          "layout.body_start",
-          "layout.footer",
-          "layout.head",
-          "layout.hero",
-          "layout.nav",
-          "layout.nav.end",
-          "layout.scripts"
         ],
         "routes": true
       }

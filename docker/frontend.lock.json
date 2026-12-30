@@ -22,7 +22,59 @@
       }
     }
   },
-  "features": {},
+  "features": {
+    "splent_feature_media": {
+      "namespace": "splent_io",
+      "distribution": "splent_feature_media",
+      "version": "0.17.0",
+      "entries": [
+        "cropper"
+      ],
+      "manifest_sha256": "ff3564c141d69fa2b49d9a19ded4489a50645bd0ebe1a54fb1460b3087a48a0d",
+      "bundled": {
+        "cropperjs": "1.6.2 MIT",
+        "webpack": "5.112.2 MIT"
+      },
+      "peers": {},
+      "shell": {
+        "bootstrap-css": "^5.2.0"
+      },
+      "consumes": {}
+    },
+    "splent_feature_skin_arcade": {
+      "namespace": "splent_io",
+      "distribution": "splent_feature_skin_arcade",
+      "version": "0.4.0",
+      "entries": [
+        "fonts"
+      ],
+      "manifest_sha256": "fc6493363415184c35980e26ff57287cd51d77dc2618bc744b45f2124c1dd595",
+      "bundled": {
+        "@fontsource/pixelify-sans": "5.3.0 OFL-1.1",
+        "@fontsource/roboto": "5.3.0 OFL-1.1",
+        "webpack": "5.112.2 MIT"
+      },
+      "peers": {},
+      "shell": {},
+      "consumes": {}
+    },
+    "splent_feature_theme": {
+      "namespace": "splent_io",
+      "distribution": "splent_feature_theme",
+      "version": "0.20.0",
+      "entries": [
+        "fonts"
+      ],
+      "manifest_sha256": "7ce4bc7e3aee093d939a0f5f2c58fe0a1c2af917b73aaf0b0345d6c8d1d0f7b2",
+      "bundled": {
+        "@fontsource-variable/inter": "5.3.0 OFL-1.1",
+        "webpack": "5.112.2 MIT"
+      },
+      "peers": {},
+      "shell": {},
+      "consumes": {}
+    }
+  },
   "legacy": [
     "splent_feature_about",
     "splent_feature_auth",
@@ -31,7 +83,6 @@
     "splent_feature_editions",
     "splent_feature_events",
     "splent_feature_legal",
-    "splent_feature_media",
     "splent_feature_partners",
     "splent_feature_post",
     "splent_feature_settings",

@@ -27,7 +27,7 @@ features
 			comments {org 'splent-io', package 'splent_feature_comments'}
 			mail {org 'splent-io', package 'splent_feature_mail'}
 			contact {org 'splent-io', package 'splent_feature_contact'}
-			captcha
+			captcha {org 'splent-io', package 'splent_feature_captcha'}
 				alternative
 					cloudflare {org 'splent-io', package 'splent_feature_cloudflare'}
 					recaptcha {org 'splent-io', package 'splent_feature_recaptcha'}
@@ -67,7 +67,11 @@ constraints
 	comments => post
 	contact => mail
 	theme => settings
+	skin_arcade => theme
+	skin_academic => theme
+	cloudflare => captcha
 	cloudflare => settings
+	recaptcha => captcha
 	recaptcha => settings
 	research_projects => media
 	tools => media

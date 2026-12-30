@@ -23,35 +23,22 @@ core = [
 
 [tool.splent]
 cli_version = "1.21.1"
-features = [
-    "splent_io/splent_feature_redis@v1.7.1",
-    "splent_io/splent_feature_session_redis@v1.1.2",
-    "splent_io/splent_feature_nginx@v1.7.1",
-    "splent_io/splent_feature_contact@v0.2.1",
-    "splent_io/splent_feature_mail@v1.4.4",
-    "splent_io/splent_feature_cloudflare@v0.1.5",
-    "splent_io/splent_feature_events@v0.4.0",
-    "splent_io/splent_feature_partners@v0.4.0",
-    "splent_io/splent_feature_team@v0.4.0",
-    "splent_io/splent_feature_public@v1.8.0",
-    "splent_io/splent_feature_about@v0.3.0",
-    "splent_io/splent_feature_legal@v0.1.2",
-    "splent_io/splent_feature_map@v0.2.1",
-    "splent_io/splent_feature_post@v0.6.1",
-    "splent_io/splent_feature_skin_arcade@v0.3.0",
-    "splent_io/splent_feature_editions@v0.1.0",
-    "splent_io/splent_feature_edition_staff@v0.1.0",
-    "splent_io/splent_feature_survey@v0.1.0",
-    "splent_io/splent_feature_media@v0.9.1",
-    "splent_io/splent_feature_autodeploy@v0.5.1",
-    "splent_io/splent_feature_settings@v0.4.3",
-    "splent_io/splent_feature_auth@v1.19.4",
-    "splent_io/splent_feature_admin@v1.6.1",
-    "splent_io/splent_feature_theme@v0.13.4",
+line = "cms_spl@1.1.0"
+select = [
+    "session_redis",
+    "nginx",
+    "contact",
+    "cloudflare",
+    "team",
+    "about",
+    "legal",
+    "map",
+    "post",
+    "skin_arcade",
+    "edition_staff",
+    "survey",
+    "autodeploy",
 ]
-features_dev = []
-features_prod = []
-spl = "cms_spl"
 
 [tool.splent.layout]
 base_template = "base_template.html"
@@ -75,12 +62,6 @@ mirrors = ["dockerhub"]
 [tool.splent.ci]
 branch = "master"
 
-[tool.splent.spl_model]
-mirror = "uvlhub.io"
-doi = "10.5281/zenodo.23301028"
-concept_doi = ""
-version = "5"
-file = "cms_spl.uvl"
 
 [tool.splent.config]
 AUTH_LOGIN_LAYOUT = "public_base.html"
@@ -103,10 +84,6 @@ BABEL_SUPPORTED_LOCALES = "es,en"
 cloudflare = ["script-src https://challenges.cloudflare.com", "frame-src https://challenges.cloudflare.com"]
 map = ["frame-src https://maps.google.com", "frame-src https://www.google.com"]
 
-[tool.splent.runtime]
-splent_framework = "1.35.0"
-splent_cli = "1.68.0"
-gunicorn = ">=23,<24"
 
 [tool.setuptools.package-dir]
 "" = "src"

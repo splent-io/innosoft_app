@@ -4,7 +4,7 @@ description = ""
 
 [spl.uvl]
 mirror = "uvlhub.io"
-doi = "10.5281/zenodo.23301028"
+doi = "10.5281/zenodo.25727215"
 concept_doi = ""
-version = "5"
+version = "6"
 file = "cms_spl.uvl"
