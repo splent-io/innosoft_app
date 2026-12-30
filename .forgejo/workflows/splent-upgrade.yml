@@ -1,4 +1,4 @@
-# splent-generated sha256 85ef88c4e50147b9ba994dcb04cf29683c873d4ce31b16edd57e5ce3b68e38bf
+# splent-generated sha256 bef7ed40dfc5d746d028a15b8fe4fbe50ec339d551d21f49ec23506897cbfb73
 # Written by splent (product:create, product:sync-template --ci). While
 # it stays as written, which the line above records, the commands that
 # change the product's features rewrite it. Once edited it is left
@@ -16,7 +16,7 @@ name: SPLENT feature upgrades
 
 on:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 jobs:
@@ -54,6 +54,9 @@ jobs:
           set -o pipefail
           splent product:resolve --prod --strict
           splent feature:upgrade --yes 2>&1 | tee upgrade.log
+          # Writes again what follows from the versions, such as
+          # splent.contracts.json, which the validation compares.
+          splent product:resolve --prod --strict
 
       - name: Open a pull request
         working-directory: innosoft_app
@@ -61,14 +64,14 @@ jobs:
           FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: splent/feature-upgrades
         run: |
-          if git diff --quiet -- pyproject.toml; then
+          if git diff --quiet -- pyproject.toml splent.line.toml; then
             echo "Every feature is at its newest compatible release."
             exit 0
           fi
           git config user.name "splent-ci"
           git config user.email "ci@git.splent.io"
           git checkout -B "$BRANCH"
-          git add pyproject.toml
+          git add -u
           git commit -m "Upgrade the pinned features"
           git push --force "https://x-access-token:${FORGE_TOKEN}@git.splent.io/${GITHUB_REPOSITORY}.git" "$BRANCH"
           # The pull request goes to the branch the repository calls its default.

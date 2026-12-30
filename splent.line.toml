@@ -2,7 +2,7 @@
 
 [line]
 name = "cms_spl"
-version = "1.1.0"
+version = "1.1.1"
 date = "2026-12-30"
 repository = "splent-io/splent_spl_cms"
 
@@ -15,11 +15,11 @@ file = "cms_spl.uvl"
 [runtime]
 gunicorn = ">=23,<24"
 splent_framework = "1.47.0"
-splent_cli = "1.95.0"
+splent_cli = "1.96.1"
 
 [features.edition_staff]
 package = "splent_io/splent_feature_edition_staff"
-version = "v0.3.2"
+version = "v0.3.3"
 needs = [
     "editions",
     "events",
@@ -29,7 +29,7 @@ needs = [
 
 [features.editions]
 package = "splent_io/splent_feature_editions"
-version = "v0.6.1"
+version = "v0.6.2"
 needs = [
     "events",
     "media",
@@ -38,30 +38,30 @@ needs = [
 
 [features.events]
 package = "splent_io/splent_feature_events"
-version = "v0.8.2"
+version = "v0.8.3"
 needs = [
     "media",
 ]
 
 [features.public]
 package = "splent_io/splent_feature_public"
-version = "v1.13.0"
+version = "v1.13.1"
 always = true
 
 [features.recaptcha]
 package = "splent_io/splent_feature_recaptcha"
-version = "v0.7.2"
+version = "v0.7.3"
 needs = [
     "captcha",
 ]
 
 [features.session_filesystem]
 package = "splent_io/splent_feature_session_filesystem"
-version = "v1.3.1"
+version = "v1.3.2"
 
 [features.signup]
 package = "splent_io/splent_feature_signup"
-version = "v0.7.0"
+version = "v0.7.1"
 
 [features.skin_arcade]
 package = "splent_io/splent_feature_skin_arcade"
@@ -69,7 +69,7 @@ version = "v0.4.0"
 
 [features.survey]
 package = "splent_io/splent_feature_survey"
-version = "v0.5.0"
+version = "v0.5.1"
 
 [features.session_redis]
 package = "splent_io/splent_feature_session_redis"
@@ -80,11 +80,11 @@ needs = [
 
 [features.nginx]
 package = "splent_io/splent_feature_nginx"
-version = "v1.7.1"
+version = "v1.7.2"
 
 [features.wordpress_import]
 package = "splent_io/splent_feature_wordpress_import"
-version = "v0.2.1"
+version = "v0.2.2"
 needs = [
     "media",
     "post",
@@ -92,40 +92,40 @@ needs = [
 
 [features.slider]
 package = "splent_io/splent_feature_slider"
-version = "v0.5.1"
+version = "v0.5.2"
 needs = [
     "media",
 ]
 
 [features.redis]
 package = "splent_io/splent_feature_redis"
-version = "v1.7.1"
+version = "v1.7.2"
 
 [features.partners]
 package = "splent_io/splent_feature_partners"
-version = "v0.10.1"
+version = "v0.10.2"
 needs = [
     "media",
 ]
 
 [features.legal]
 package = "splent_io/splent_feature_legal"
-version = "v0.5.3"
+version = "v0.5.4"
 
 [features.tools]
 package = "splent_io/splent_feature_tools"
-version = "v0.7.1"
+version = "v0.7.2"
 needs = [
     "media",
 ]
 
 [features.projects]
 package = "splent_io/splent_feature_projects"
-version = "v0.6.1"
+version = "v0.6.2"
 
 [features.research_projects]
 package = "splent_io/splent_feature_research_projects"
-version = "v0.5.1"
+version = "v0.5.2"
 needs = [
     "media",
     "projects",
@@ -133,7 +133,7 @@ needs = [
 
 [features.about]
 package = "splent_io/splent_feature_about"
-version = "v0.6.2"
+version = "v0.6.3"
 needs = [
     "media",
 ]
@@ -144,29 +144,29 @@ version = "v0.4.0"
 
 [features.contact]
 package = "splent_io/splent_feature_contact"
-version = "v0.5.2"
+version = "v0.5.3"
 needs = [
     "mail",
 ]
 
 [features.map]
 package = "splent_io/splent_feature_map"
-version = "v0.3.0"
+version = "v0.3.1"
 
 [features.post]
 package = "splent_io/splent_feature_post"
-version = "v0.11.3"
+version = "v0.11.4"
 needs = [
     "media",
 ]
 
 [features.media]
 package = "splent_io/splent_feature_media"
-version = "v0.17.0"
+version = "v0.17.1"
 
 [features.comments]
 package = "splent_io/splent_feature_comments"
-version = "v0.5.1"
+version = "v0.5.2"
 needs = [
     "media",
     "post",
@@ -174,14 +174,14 @@ needs = [
 
 [features.team]
 package = "splent_io/splent_feature_team"
-version = "v0.13.2"
+version = "v0.13.3"
 needs = [
     "media",
 ]
 
 [features.mail]
 package = "splent_io/splent_feature_mail"
-version = "v1.10.1"
+version = "v1.10.2"
 
 [features.captcha]
 package = "splent_io/splent_feature_captcha"
@@ -189,35 +189,35 @@ version = "v0.3.0"
 
 [features.cloudflare]
 package = "splent_io/splent_feature_cloudflare"
-version = "v0.5.1"
+version = "v0.5.2"
 needs = [
     "captcha",
 ]
 
 [features.careers]
 package = "splent_io/splent_feature_careers"
-version = "v0.4.1"
+version = "v0.4.2"
 
 [features.autodeploy]
 package = "splent_io/splent_feature_autodeploy"
-version = "v0.6.0"
+version = "v0.6.1"
 
 [features.settings]
 package = "splent_io/splent_feature_settings"
-version = "v0.9.0"
+version = "v0.9.1"
 always = true
 
 [features.theme]
 package = "splent_io/splent_feature_theme"
-version = "v0.20.0"
+version = "v0.20.1"
 always = true
 
 [features.auth]
 package = "splent_io/splent_feature_auth"
-version = "v1.30.1"
+version = "v1.30.2"
 always = true
 
 [features.admin]
 package = "splent_io/splent_feature_admin"
-version = "v1.11.1"
+version = "v1.11.2"
 always = true
