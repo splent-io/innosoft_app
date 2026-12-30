@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "innosoft_app"
-version = "0.1.2"
+version = "0.2.0"
 description = "The website of the InnoSoft Days, with its editions, events, team and partners."
 readme = "README.md"
 requires-python = ">=3.13"
