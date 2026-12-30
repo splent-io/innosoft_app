@@ -17,13 +17,13 @@ from splent_framework.fixtures.fixtures import test_app, test_client  # noqa: E4
 
 
 @pytest.fixture
-def app(test_client, test_app):
+def app(test_client, test_app):  # noqa: F811
     """The app, with a clean database (test_client resets it)."""
     return test_app
 
 
 @pytest.fixture
-def client(test_client):
+def client(test_client):  # noqa: F811
     return test_client
 
 
