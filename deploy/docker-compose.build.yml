@@ -1,6 +1,6 @@
 services:
   innosoft_app_web_deploy:
-    image: innosoft_app:0.2.0
+    image: innosoft_app:0.2.1
     build:
       context: ..
       dockerfile: docker/Dockerfile.innosoft_app.prod
