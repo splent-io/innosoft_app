@@ -1,0 +1,41 @@
+# Spanish for the few English msgids the product's own templates use.
+msgid ""
+msgstr ""
+"Project-Id-Version: innosoft_app\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Get started"
+msgstr "Primeros pasos"
+
+msgid "Menu"
+msgstr "Menú"
+
+msgid "Bad Request"
+msgstr "Solicitud incorrecta"
+
+msgid "Unauthorized"
+msgstr "No autorizado"
+
+msgid "Back to the home page"
+msgstr "Volver a la página de inicio"
+
+msgid "This page could not be shown."
+msgstr "No se ha podido mostrar esta página."
+
+msgid "Every partner is already a sponsor of this edition. Create more in Partners."
+msgstr "Todos los colaboradores ya son patrocinadores de esta edición. Crea más en Partners."
+
+msgid "Name, email and message are required."
+msgstr "El nombre, el correo y el mensaje son obligatorios."
+
+msgid "Ponentes"
+msgstr "Ponentes"
+
+msgid "¡NO DEJES QUE TE LO CUENTEN!"
+msgstr "¡NO DEJES QUE TE LO CUENTEN!"
+
+msgid "En curso"
+msgstr "En curso"

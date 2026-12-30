@@ -1,0 +1,15 @@
+{#- events.list.content override: same as editions' own template, minus the
+    edition switcher row. Registered in src/innosoft_app/hooks.py. Expects
+    `current` (the current edition) and `editions` (the request's editions
+    context, for `.programme()` / `.past`). -#}
+<div class="container section">
+    {% set programme = editions.programme(current) %}
+    {#- /events has no h2 above the programme: its days are h2. -#}
+    {% with active = current, programme_heading = 2 %}{% include "editions/_programme.html" %}{% endwith %}
+    {% if not programme and editions.past %}
+    <p class="programme__hint">{{ _('Meanwhile, browse what happened last time.') }}</p>
+    {% endif %}
+    {% if editions.past %}
+    <p class="programme__archive"><a class="btn btn-ghost" href="{{ url_for('editions.index') }}">{{ _('Past editions') }}</a></p>
+    {% endif %}
+</div>

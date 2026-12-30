@@ -1,0 +1,292 @@
+# English for the texts innosoft_app chooses itself. The msgids are Spanish,
+# the site's primary language, so Spanish needs no catalog for them.
+msgid ""
+msgstr ""
+"Project-Id-Version: innosoft_app\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Fotos"
+msgstr "Photos"
+
+msgid "Programa"
+msgstr "Programme"
+
+msgid "Ediciones"
+msgstr "Editions"
+
+msgid "Noticias"
+msgstr "News"
+
+msgid "Quiénes somos"
+msgstr "About us"
+
+msgid "¿Por qué asistir?"
+msgstr "Why attend?"
+
+msgid "Patrocinadores"
+msgstr "Sponsors"
+
+msgid "Galería"
+msgstr "Gallery"
+
+msgid "Charlas"
+msgstr "Talks"
+
+msgid "Ponentes de referencia de la industria y la academia."
+msgstr "Leading speakers from industry and academia."
+
+msgid "Talleres"
+msgstr "Workshops"
+
+msgid "Aprende haciendo, con tecnologías punteras."
+msgstr "Learn by doing, with cutting-edge technologies."
+
+msgid "Competiciones"
+msgstr "Competitions"
+
+msgid "Retos, torneos y premios para todos los niveles."
+msgstr "Challenges, tournaments and prizes for every level."
+
+msgid "Networking"
+msgstr "Networking"
+
+msgid "Conoce a gente con tu misma pasión por el software."
+msgstr "Meet people who share your passion for software."
+
+msgid "¿Quieres participar?"
+msgstr "Want to take part?"
+
+msgid "Propón una charla o un taller, patrocina la próxima edición o simplemente cuéntanos qué te gustaría ver."
+msgstr "Propose a talk or a workshop, sponsor the next edition or just tell us what you would like to see."
+
+msgid "¡Escríbenos!"
+msgstr "Write to us!"
+
+# Programme calendar (templates/editions/_programme.html)
+msgid "Actividad"
+msgstr "Activity"
+
+msgid "Día del programa"
+msgstr "Programme day"
+
+msgid "Stands"
+msgstr "Stands"
+
+msgid "Los stands están abiertos durante todos los días del evento."
+msgstr "The stands are open on every day of the event."
+
+msgid "Todos los días"
+msgstr "All days"
+
+msgid "Buscar actividad"
+msgstr "Find an activity"
+
+msgid "Título o ponente…"
+msgstr "Title or speaker…"
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "Todos los tipos"
+msgstr "All types"
+
+msgid "Aula"
+msgstr "Room"
+
+msgid "Todas las aulas"
+msgstr "All rooms"
+
+msgid "Vista del programa"
+msgstr "Programme view"
+
+msgid "Calendario"
+msgstr "Calendar"
+
+msgid "Lista"
+msgstr "List"
+
+msgid "Restablecer"
+msgstr "Reset"
+
+msgid "Tipos de actividad"
+msgstr "Activity types"
+
+msgid "actividades"
+msgstr "activities"
+
+msgid "Desliza horizontalmente para ver todas las aulas →"
+msgstr "Scroll horizontally to see all rooms →"
+
+msgid "Aula por confirmar"
+msgstr "Room to be confirmed"
+
+msgid "Hora de fin no indicada"
+msgstr "End time not specified"
+
+msgid "Hora"
+msgstr "Time"
+
+msgid "Sin hora indicada / todo el día"
+msgstr "No time specified / all day"
+
+msgid "No hay actividades con estos filtros. Prueba otro día, tipo o aula."
+msgstr "No activities match these filters. Try another day, type or room."
+
+msgid "El calendario refleja los horarios publicados. Los turnos adicionales y las indicaciones de cada actividad se pueden consultar en su ficha."
+msgstr "The calendar reflects published times. Check each activity for additional sessions and instructions."
+
+msgid "Colaboradores"
+msgstr "Collaborators"
+
+
+msgid "Saltar al contenido"
+msgstr "Skip to content"
+
+msgid "Horario"
+msgstr "Schedule"
+
+msgid "Visor de fotos"
+msgstr "Photo viewer"
+
+msgid "Acciones"
+msgstr "Actions"
+
+msgid "Archivo"
+msgstr "File"
+
+msgid "Menú de administración"
+msgstr "Admin menu"
+
+msgid "Barra superior"
+msgstr "Top bar"
+
+msgid "Mostrar u ocultar el menú"
+msgstr "Show or hide the menu"
+
+# InnoNews, homepage once the countdown is at zero (editions/hooks/home_hero.html)
+msgid "Próximos eventos"
+msgstr "Upcoming events"
+
+msgid "No quedan más eventos en esta edición."
+msgstr "No more events left in this edition."
+
+msgid "Anterior"
+msgstr "Previous"
+
+msgid "Siguiente"
+msgstr "Next"
+
+msgid "Pausar el carrusel"
+msgstr "Pause the carousel"
+
+# Thank-you after the closing ceremony (home_hero.html, farewell.py). The
+# heading shows "%(word)s" with a small "inno" sticker on its top left; the
+# first message is the whole sentence, for screen readers.
+msgid "¡Muchas (inno)gracias!"
+msgstr "Many (inno)thanks!"
+
+#, python-format
+msgid "¡Muchas %(word)s!"
+msgstr "Many %(word)s!"
+
+msgid "gracias"
+msgstr "thanks"
+
+#, python-format
+msgid "Con cariño: el equipo de %(edition)s"
+msgstr "With love, the %(edition)s team"
+
+msgid "Fotos de esta edición"
+msgstr "Photos from this edition"
+
+msgid "Ver fotos"
+msgstr "See the photos"
+
+# Photo viewer (viewer.py); "Anterior" and "Siguiente" are above
+msgid "Cerrar"
+msgstr "Close"
+
+msgid "Iniciar presentación"
+msgstr "Start slideshow"
+
+msgid "Pausar presentación"
+msgstr "Pause slideshow"
+
+msgid "Ampliar"
+msgstr "Zoom in"
+
+msgid "Reducir"
+msgstr "Zoom out"
+
+msgid "Pantalla completa"
+msgstr "Full screen"
+
+msgid "Salir de pantalla completa"
+msgstr "Exit full screen"
+
+msgid "Descargar"
+msgstr "Download"
+
+msgid "Miniaturas"
+msgstr "Thumbnails"
+
+msgid "Foto {n} de {total}"
+msgstr "Photo {n} of {total}"
+
+# Admin media library: upload to a folder (templates/media/admin.html, media_folders.py)
+msgid "Archivos"
+msgstr "Files"
+
+msgid "Edición"
+msgstr "Edition"
+
+msgid "Ninguna"
+msgstr "None"
+
+msgid "Ej.: Opening ceremony"
+msgstr "E.g.: Opening ceremony"
+
+msgid "Es el título de las fotos. Las de una misma actividad tienen que llevar exactamente el mismo: así se agrupan en la presentación de la galería. Elige una de la lista para añadir fotos a una actividad que ya existe."
+msgstr "It becomes the photos' title. Photos of the same activity must have exactly the same one: that is how the gallery's slideshow groups them. Pick one from the list to add photos to an existing activity."
+
+msgid "Subiendo {n} de {total}…"
+msgstr "Uploading {n} of {total}…"
+
+msgid "%(num)d archivo subido a %(folder)s."
+msgid_plural "%(num)d archivos subidos a %(folder)s."
+msgstr[0] "%(num)d file uploaded to %(folder)s."
+msgstr[1] "%(num)d files uploaded to %(folder)s."
+
+msgid "%(num)d archivo subido."
+msgid_plural "%(num)d archivos subidos."
+msgstr[0] "%(num)d file uploaded."
+msgstr[1] "%(num)d files uploaded."
+
+msgid "%(num)d archivo no se pudo subir."
+msgid_plural "%(num)d archivos no se pudieron subir."
+msgstr[0] "%(num)d file could not be uploaded."
+msgstr[1] "%(num)d files could not be uploaded."
+
+msgid "No se ha podido subir ningún archivo."
+msgstr "No file could be uploaded."
+
+msgid "Ponentes"
+msgstr "Speakers"
+
+msgid "Catedrática"
+msgstr "Professor"
+
+msgid "Estudiante de máster e ingeniera en Indra"
+msgstr "Master's student and engineer at Indra"
+
+msgid "Estudiante de doctorado"
+msgstr "PhD student"
+
+msgid "¡NO DEJES QUE TE LO CUENTEN!"
+msgstr "HIGHLIGHT"
+
+msgid "En curso"
+msgstr "Happening now"

@@ -13,8 +13,11 @@
     --s-border-light: #f1f5f9;
 
     --s-text:         #0f172a;
-    --s-text-secondary: #64748b;
-    --s-text-muted:   #94a3b8;
+    --s-text-secondary: #526071;
+    /* Muted text, primary, success and danger are one step darker than
+       Tailwind's 400/500 the theme started from, so text and buttons reach
+       WCAG AA (4.5:1) on white and on --s-bg. */
+    --s-text-muted:   #5b6576;
 
     --s-sidebar-bg:   #ffffff;
     --s-sidebar-hover: #f1f5f9;
@@ -23,12 +26,12 @@
     --s-sidebar-text-active: #0f172a;
     --s-sidebar-width: 260px;
 
-    --s-primary:      #6366f1;
-    --s-primary-hover: #4f46e5;
+    --s-primary:      #4f46e5;
+    --s-primary-hover: #4338ca;
     --s-primary-soft: rgba(99, 102, 241, 0.08);
-    --s-success:      #10b981;
+    --s-success:      #047857;
     --s-success-soft: rgba(16, 185, 129, 0.08);
-    --s-danger:       #f43f5e;
+    --s-danger:       #be123c;
     --s-danger-soft:  rgba(244, 63, 94, 0.08);
     --s-warning:      #f59e0b;
     --s-warning-soft: rgba(245, 158, 11, 0.08);
@@ -809,4 +812,67 @@ a:hover {
 @keyframes s-page-in {
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Accessibility ──────────────────────────────────────────────────────── */
+
+/* The sidebar toggle is a <button> (see base_template.html): no button look. */
+button.sidebar-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+/* Footer links: at least 24x24 px to click or tap. */
+.footer .list-inline a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+}
+
+.skip-link {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    z-index: 10000;
+    padding: .6rem 1rem;
+    background: #fff;
+    color: var(--s-text);
+    font-weight: 600;
+    border-radius: var(--s-radius-sm);
+    transform: translateY(-200%);
+}
+.skip-link:focus {
+    transform: none;
+    outline: 3px solid var(--s-primary);
+    outline-offset: 2px;
+}
+main.content:focus { outline: none; }
+
+/* Bootstrap's pink for <code> is 3.81:1 on white. */
+code { color: #b4235f; }
+
+/* Pagination links: at least 24x24 px, side by side instead of overlapping
+   by Bootstrap's -1px, and the disabled one still readable. */
+.pagination { gap: 4px; }
+.page-item .page-link {
+    display: block;
+    min-width: 2rem;
+    min-height: 2rem;
+    margin-left: 0 !important;
+    text-align: center;
+}
+.page-item.disabled .page-link { opacity: 1 !important; }
+
+/* Links inside text (a post's preview, help paragraphs) are underlined, not
+   told apart by colour alone. */
+main.content p a:not(.btn) { text-decoration: underline; }
+
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .dropdown-menu,
+    .content {
+        animation: none;
+    }
 }

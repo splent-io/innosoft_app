@@ -1,0 +1,23 @@
+{# Copy of splent_feature_media v0.17's media/_gallery_items.html: review
+   it if the feature is updated. One batch of gallery items. Rendered inside
+   the grid on the first page and returned bare by /media/page/<n> for
+   infinite scroll. Each thumbnail links to the full-size file, which the
+   viewer (static/js/viewer.js) opens; without JavaScript the link shows the
+   picture.
+
+   Change: the feature lazy-loads every thumbnail, including the first ones,
+   which are on screen when /media opens and the page's largest paint (LCP
+   4.6 s on a phone). On the first page (gallery.html includes this with
+   `total` in its context; /media/page/<n> passes only `items`) the first
+   EAGER load at once and the first of all is fetched first. #}
+{% set first_page = total is defined %}
+{% set eager = 4 %}
+{% for m in items if m.is_image %}
+<a class="gallery-grid__item" href="{{ m.url }}">
+    {% if first_page and loop.index <= eager %}
+    <img src="{{ m.thumbnail_url }}" alt="{{ m.alt or m.title }}" decoding="async"{% if loop.first %} fetchpriority="high"{% endif %}>
+    {% else %}
+    <img src="{{ m.thumbnail_url }}" alt="{{ m.alt or m.title }}" loading="lazy" decoding="async">
+    {% endif %}
+</a>
+{% endfor %}

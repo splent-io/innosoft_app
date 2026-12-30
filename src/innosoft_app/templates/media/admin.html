@@ -1,0 +1,89 @@
+{#- The media library of splent_feature_media v0.17 with another upload form:
+    several files at once into a "folder", an edition and an activity (see
+    media_folders.py and static/js/media_upload.js). The rest is the feature's;
+    copy it again when the feature changes its screen. -#}
+{% extends shell('app') %}
+
+{% block title %}{{ _('Media library') }}{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">{{ _('Media library') }}</h1>
+<p class="text-muted mb-4" style="font-size:.86rem;">{{ _('Upload and manage files. Copy a URL to use it anywhere.') }}</p>
+
+{% set folders = innosoft_upload_folders() %}
+<form method="POST" action="{{ url_for('innosoft_media_upload_folder') }}" enctype="multipart/form-data"
+      class="card card-body mb-4" data-upload-folder
+      data-activities="{{ folders.activities | tojson | forceescape }}"
+      data-progress-label="{{ _('Subiendo {n} de {total}…') }}"
+      data-failed-label="{{ _('No se ha podido subir ningún archivo.') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+            <label class="form-label" for="upload-files">{{ _('Archivos') }}</label>
+            <input type="file" name="files" id="upload-files" class="form-control" multiple required>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label class="form-label" for="upload-edition">{{ _('Edición') }}</label>
+            <select name="edition_id" id="upload-edition" class="form-select">
+                <option value="">{{ _('Ninguna') }}</option>
+                {% for e in folders.editions %}
+                <option value="{{ e.id }}" {{ 'selected' if e.id == folders.default_edition else '' }}>{{ e.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-5">
+            <label class="form-label" for="upload-activity">{{ _('Actividad') }}</label>
+            <input type="text" name="activity" id="upload-activity" class="form-control" list="upload-activities"
+                   autocomplete="off" placeholder="{{ _('Ej.: Opening ceremony') }}" aria-describedby="upload-activity-help">
+            <datalist id="upload-activities"></datalist>
+        </div>
+    </div>
+    <p class="form-text mb-0" id="upload-activity-help">{{ _('Es el título de las fotos. Las de una misma actividad tienen que llevar exactamente el mismo: así se agrupan en la presentación de la galería. Elige una de la lista para añadir fotos a una actividad que ya existe.') }}</p>
+    <div class="d-flex flex-wrap gap-3 align-items-center mt-3">
+        <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" name="in_gallery" id="upload-in-gallery" {{ 'checked' if upload_in_gallery else '' }}>
+            <label class="form-check-label" for="upload-in-gallery">{{ _('Show in the public gallery') }}</label>
+        </div>
+        <button class="btn btn-primary" type="submit">{{ _('Upload') }}</button>
+        <progress class="flex-grow-1" max="1" value="0" hidden data-upload-progress style="min-width:8rem;max-width:20rem"></progress>
+        <span class="small text-muted" role="status" data-upload-status></span>
+    </div>
+</form>
+<script src="{{ url_for('static', filename='js/media_upload.js') }}" defer></script>
+
+<div class="row g-3">
+    {% for m in items %}
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <a href="{{ url_for('media.admin_detail', item_id=m.id) }}" class="text-decoration-none text-reset" title="{{ _('Edit details') }}">
+            {% if m.is_image %}
+            <img src="{{ m.thumbnail_url }}" loading="lazy" class="card-img-top" style="height:140px;object-fit:cover" alt="{{ m.alt }}">
+            {% else %}
+            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height:140px"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+            {% endif %}
+            </a>
+            <div class="card-body p-2">
+                <a href="{{ url_for('media.admin_detail', item_id=m.id) }}" class="text-decoration-none text-reset">
+                <p class="small text-truncate mb-1" title="{{ m.title or m.filename }}">{{ m.title or m.filename }}</p>
+                </a>
+                <div class="d-flex justify-content-between align-items-center gap-1">
+                    <code class="small text-muted text-truncate" style="max-width:96px">{{ m.url }}</code>
+                    {% if m.is_image and m.is_public %}
+                    <form method="POST" action="{{ url_for('media.admin_toggle_gallery', item_id=m.id) }}" class="ms-auto">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm py-0 px-1 {{ 'btn-success' if m.in_gallery else 'btn-outline-secondary' }}" type="submit" title="{{ _('Shown in the public gallery. Click to hide.') if m.in_gallery else _('Hidden from the public gallery. Click to show.') }}" aria-pressed="{{ 'true' if m.in_gallery else 'false' }}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if m.in_gallery %}<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>{% else %}<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>{% endif %}</svg></button>
+                    </form>
+                    {% endif %}
+                    <form data-confirm-tone="danger" data-confirm="{{ _('Delete this file?') }}" method="POST" action="{{ url_for('media.admin_delete', item_id=m.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger py-0 px-1" type="submit" title="{{ _('Delete') }}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">{{ _('No media yet. Upload something above.') }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

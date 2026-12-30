@@ -1,0 +1,142 @@
+{# Overrides splent_feature_editions v0.6's homepage hero (same path) with
+   three stages in the same place:
+
+   1. The countdown, until the first event starts.
+   2. InnoNews: once the countdown reaches zero it slides out to the left and
+      a news-style panel takes its place, with the next event large on top
+      and a carousel of the ones after it below.
+   3. The thank-you: from the end of the edition's last event, the
+      team's "¡Muchas (inno)gracias!" with a carousel of the edition's photos,
+      and "See the photos" in place of "See the programme" (farewell.py).
+
+   static/js/innonews.js does the switches in a page left open, and the
+   "in 2 hours / tomorrow / in 3 days" labels; static/css/innonews.css styles
+   it. Both load on the homepage only (see hooks.py). A page loaded after the
+   ceremony gets the thank-you straight from here, also without JavaScript.
+   Everything else is the feature's markup, unchanged.
+
+   With:
+     edition          : the current Edition
+     countdown_target : ISO local datetime or "" (finished editions get none)
+     is_over          : whether the edition has already happened
+     has_programme    : whether it has published events #}
+{% set thanks_at = innosoft_thanks_time(editions, edition) %}
+{% set thanking = thanks_at is not none and innosoft_local_now() >= thanks_at %}
+{% set photos, photos_url = innosoft_thanks_gallery(editions, edition) if thanks_at is not none else ([], '') %}
+<section class="block block-hero hero--home hero--edition">
+    <div class="container">
+        <p class="hero-eyebrow">
+            {{ edition.name }}{% if edition.starts_on %} · {{ editions.date_range(edition) }}{% endif %}{% if edition.venue %} · {{ edition.venue }}{% endif %}
+        </p>
+        <h1 class="hero-title">{{ site.name }}</h1>
+        <p class="hero-subtitle">{{ site.tagline }}</p>
+
+        {% if (countdown_target and not thanking) or thanks_at is not none %}
+        <div class="innonews-stage">
+        {% if countdown_target and not thanking %}
+        <div class="countdown" data-target="{{ countdown_target }}">
+            <div class="countdown__unit"><span class="countdown__num" data-d>--</span><span class="countdown__label">{{ _('days') }}</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-h>--</span><span class="countdown__label">{{ _('hours') }}</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-m>--</span><span class="countdown__label">{{ _('min') }}</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-s>--</span><span class="countdown__label">{{ _('sec') }}</span></div>
+        </div>
+
+        {% set upcoming = [] %}
+        {% for day in editions.programme(edition) if day.date %}
+            {% for e in day.events %}
+                {% set _ignored = upcoming.append({
+                    "title": e.title,
+                    "starts": e.starts_at.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "ends": e.ends_at.strftime("%Y-%m-%dT%H:%M:%S") if e.ends_at else "",
+                    "time": e.starts_at.strftime("%H:%M"),
+                    "room": e.room or "",
+                    "url": url_for("events.detail", slug=e.slug),
+                }) %}
+            {% endfor %}
+        {% endfor %}
+        <section class="innonews" data-news aria-labelledby="innonews-title" hidden
+                 data-empty="{{ _('No quedan más eventos en esta edición.') }}"
+                 data-live="{{ _('En curso') }}">
+            <div class="innonews__inner">
+                <h2 class="innonews__badge" id="innonews-title">InnoNews</h2>
+                <div class="innonews__lead" data-lead></div>
+            </div>
+            <div class="innonews__rail">
+                <div class="innonews__inner innonews__rail-head">
+                    <h3 class="innonews__rail-title" id="innonews-next">{{ _('Próximos eventos') }}</h3>
+                    <div class="innonews__arrows">
+                        {# The carousel moves on its own; this stops it for
+                           keyboard and touch users (WCAG 2.2.2), as the
+                           mouse does by hovering. #}
+                        <button type="button" class="innonews__arrow" data-pause aria-pressed="false"
+                                aria-label="{{ _('Pausar el carrusel') }}">&#10073;&#10073;</button>
+                        <button type="button" class="innonews__arrow" data-step="-1" aria-label="{{ _('Anterior') }}">&larr;</button>
+                        <button type="button" class="innonews__arrow" data-step="1" aria-label="{{ _('Siguiente') }}">&rarr;</button>
+                    </div>
+                </div>
+                <ul class="innonews__track" data-track tabindex="0" aria-labelledby="innonews-next"></ul>
+            </div>
+            <script type="application/json" data-events>{{ upcoming | tojson }}</script>
+        </section>
+        {% endif %}
+
+        {% if thanks_at is not none %}
+        {# The "inno" is a small sticker stuck on the top left of "gracias".
+           Screen readers get the whole sentence once, from the hidden copy. #}
+        {% set sticker_word %}<span class="innothanks__word"><span class="innothanks__sticker">inno</span>{{ _('gracias') }}</span>{% endset %}
+        <section class="innonews innothanks{% if thanking %} is-on{% endif %}" data-thanks
+                 data-at="{{ thanks_at.strftime('%Y-%m-%dT%H:%M:%S') }}"
+                 aria-labelledby="innothanks-title"{% if not thanking %} hidden{% endif %}>
+            <div class="innonews__inner innothanks__inner">
+                <h2 class="innothanks__title" id="innothanks-title">
+                    <span class="innothanks__sr">{{ _('¡Muchas (inno)gracias!') }}</span>
+                    <span aria-hidden="true">{{ _('¡Muchas %(word)s!', word=sticker_word) }}</span>
+                </h2>
+                <p class="innothanks__sign">{{ _('Con cariño: el equipo de %(edition)s', edition=edition.name) }}</p>
+            </div>
+            {% if photos %}
+            <div class="innonews__rail">
+                <div class="innonews__inner innonews__rail-head">
+                    <h3 class="innonews__rail-title" id="innothanks-photos">{{ _('Fotos de esta edición') }}</h3>
+                    <div class="innonews__arrows">
+                        <button type="button" class="innonews__arrow" data-pause aria-pressed="false"
+                                aria-label="{{ _('Pausar el carrusel') }}">&#10073;&#10073;</button>
+                        <button type="button" class="innonews__arrow" data-step="-1" aria-label="{{ _('Anterior') }}">&larr;</button>
+                        <button type="button" class="innonews__arrow" data-step="1" aria-label="{{ _('Siguiente') }}">&rarr;</button>
+                    </div>
+                </div>
+                {# data-lightbox-gallery: a photo opens in the viewer
+                   (viewer.js), with the others of the carousel. #}
+                <ul class="innonews__track" data-track data-lightbox-gallery tabindex="0" aria-labelledby="innothanks-photos">
+                    {% for p in photos %}
+                    <li class="innonews__item innothanks__photo">
+                        <a href="{{ p.url }}"><img src="{{ p.thumbnail_url }}" alt="{{ p.alt }}" loading="lazy" decoding="async"></a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+        </div>
+        {% endif %}
+
+        {# data-thanks-*: what innonews.js changes when the thank-you comes in
+           with the page open. A page loaded after it is rendered so already. #}
+        {% set to_photos = {'data-thanks-label': _('Ver fotos'), 'data-thanks-href': photos_url} if photos else {} %}
+        <p class="hero-actions">
+            {% if edition.registration_url and not is_over and not thanking %}
+            <a class="btn btn-primary" href="{{ edition.registration_url | safe_url }}" target="_blank" rel="noopener"{% if thanks_at is not none %} data-thanks-hide{% endif %}>{{ _('Register') }}</a>
+            {% endif %}
+            {% set ghost = edition.registration_url and not is_over and not thanking %}
+            {% if thanking and photos %}
+            <a class="btn btn-primary" href="{{ photos_url }}">{{ _('Ver fotos') }}</a>
+            {% elif has_programme %}
+            <a class="btn {{ 'btn-ghost' if ghost else 'btn-primary' }}" href="{{ url_for('events.index') }}"{{ to_photos | xmlattr }}>{{ _('See the programme') }}</a>
+            {% else %}
+            <a class="btn {{ 'btn-ghost' if ghost else 'btn-primary' }}" href="{{ url_for('editions.detail', slug=edition.slug) }}"{{ to_photos | xmlattr }}>{{ _('About this edition') }}</a>
+            {% endif %}
+            {% for a in site.hero_actions %}<a class="btn {{ a.class | default('btn-ghost') }}" href="{{ a.href }}">{{ a.label }}</a>{% endfor %}
+        </p>
+    </div>
+</section>

@@ -1,0 +1,83 @@
+{# Product override: use the feature's programme, never a second event list.
+   `programme_heading` (default 3) is the level of the day headings, for pages
+   that have no h2 above the programme. #}
+{% if programme %}
+{% set hl = programme_heading | default(3) %}
+{% set day_programme, stands = innosoft_split_stands(programme) %}
+{% set days = innosoft_calendar_days(day_programme) %}
+{% set labels = {'talk': _('talk'), 'workshop': _('workshop'), 'competition': _('competition'), 'ceremony': _('ceremony'), 'stand': 'Stand', 'activity': _('Actividad')} %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/programme.css') }}">
+<div class="is-calendar is-list" data-programme>
+    <div class="is-calendar__controls" hidden>
+        <div class="is-calendar__days" role="group" aria-label="{{ _('Día del programa') }}">
+            <button type="button" data-day="all" aria-pressed="true">{{ _('Todos los días') }}</button>
+            {% for day in days %}
+            <button type="button" data-day="{{ loop.index }}" aria-pressed="false">{{ editions.day_label(day.date, over=(active is defined and active and editions.is_over(active))) }}</button>
+            {% endfor %}
+            {% if stands %}<button type="button" data-day="stands" aria-pressed="false">{{ _('Stands') }}</button>{% endif %}
+        </div>
+        <div class="is-calendar__filters">
+            <label>{{ _('Buscar actividad') }}<input type="search" data-search placeholder="{{ _('Título o ponente…') }}"></label>
+            <label>{{ _('Tipo') }}<select data-kind><option value="">{{ _('Todos los tipos') }}</option>
+                {% for kind in programme | map(attribute='events') | sum(start=[]) | map(attribute='kind') | unique %}<option value="{{ kind }}">{{ (labels.get(kind) or _(kind)) | string | capitalize }}</option>{% endfor %}
+            </select></label>
+            <label>{{ _('Aula') }}<select data-room><option value="">{{ _('Todas las aulas') }}</option>
+                {% for room in programme | map(attribute='events') | sum(start=[]) | map(attribute='room') | select | unique | sort %}<option value="{{ room }}">{{ room }}</option>{% endfor %}
+            </select></label>
+            <div class="is-calendar__views" role="group" aria-label="{{ _('Vista del programa') }}">
+                <button type="button" data-view="grid" aria-pressed="false">{{ _('Calendario') }}</button>
+                <button type="button" data-view="list" aria-pressed="true">{{ _('Lista') }}</button>
+            </div>
+            <button type="button" data-reset>{{ _('Restablecer') }}</button>
+        </div>
+    </div>
+    <ul class="is-calendar__legend" aria-label="{{ _('Tipos de actividad') }}">
+        {% for kind in programme | map(attribute='events') | sum(start=[]) | map(attribute='kind') | unique %}<li data-kind="{{ kind }}">{{ (labels.get(kind) or _(kind)) | string | capitalize }}</li>{% endfor %}
+    </ul>
+    <p class="is-calendar__status" role="status" aria-live="polite" data-count data-label="{{ _('actividades') }}"></p>
+    <p class="is-calendar__scroll-hint">{{ _('Desliza horizontalmente para ver todas las aulas →') }}</p>
+    {% macro card(e, item=none, stand=false) %}
+    <a class="is-calendar__event" href="{{ url_for('events.detail', slug=e.slug) }}"
+       data-event data-kind="{{ e.kind }}" data-room="{{ e.room or '' }}" data-search="{{ e.title }} {{ e.speaker or '' }}"
+       {% if item %}style="grid-column: {{ item.column }}; grid-row: {{ item.row }} / {{ item.stop }}"{% endif %}>
+        {% if not stand %}<span class="is-calendar__time">{{ editions.time_range(e) or _('All day') }}{% if e.starts_at and e.ends_at and e.ends_at.date() != e.starts_at.date() %} → {{ e.ends_at.strftime('%d/%m %H:%M') }}{% endif %}</span>{% endif %}
+        <span class="is-calendar__badge">{{ (labels.get(e.kind) or _(e.kind)) | string | capitalize }}</span>
+        <strong>{{ e.title }}</strong>
+        {% if e.speaker %}<span class="is-calendar__speaker">{{ e.speaker }}</span>{% endif %}
+        <span class="is-calendar__room">{{ e.room or (_('Aula por confirmar')) }}</span>
+        {% if item and item.end is none %}<small>{{ _('Hora de fin no indicada') }}</small>{% endif %}
+        {% if e.summary %}<span class="is-calendar__summary">{{ e.summary }}</span>{% endif %}
+    </a>
+    {% endmacro %}
+    {% for day in days %}
+    <section class="is-calendar__day" data-panel="{{ loop.index }}" aria-labelledby="calendar-day-{{ loop.index }}">
+        <h{{ hl }} id="calendar-day-{{ loop.index }}">{{ editions.day_label(day.date, over=(active is defined and active and editions.is_over(active))) }}</h{{ hl }}>
+        {% if day.events %}
+        <div class="is-calendar__scroll" tabindex="0" role="region" aria-label="{{ _('Horario') }}: {{ editions.day_label(day.date) }}">
+            <div class="is-calendar__grid" data-columns="{{ day.columns }}" style="--calendar-columns: {{ day.columns }}">
+                <span class="is-calendar__corner">{{ _('Hora') }}</span>
+                {% for room in day.rooms %}<div class="is-calendar__heading" data-grid-room="{{ room.name }}" data-column="{{ room.column }}" data-span="{{ room.span }}" style="grid-column: {{ room.column }} / span {{ room.span }}; grid-row: 1">{{ room.name or (_('Aula por confirmar')) }}</div>{% endfor %}
+                {% for time in day.times %}<span class="is-calendar__hour" style="grid-row: {{ time.row }}; grid-column: 1">{{ time.label }}</span><span class="is-calendar__line" style="grid-row: {{ time.row }}; grid-column: 2 / -1" aria-hidden="true"></span>{% endfor %}
+                {% for item in day.events %}{{ card(item.event, item) }}{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if day.untimed %}
+        <div class="is-calendar__untimed"><h{{ hl + 1 }}>{{ _('Sin hora indicada / todo el día') }}</h{{ hl + 1 }}>{% for e in day.untimed %}{{ card(e) }}{% endfor %}</div>
+        {% endif %}
+    </section>
+    {% endfor %}
+    {% if stands %}
+    <section class="is-calendar__day is-calendar__stands" data-panel="stands" aria-labelledby="calendar-stands">
+        <h{{ hl }} id="calendar-stands">{{ _('Stands') }}</h{{ hl }}>
+        <p class="is-calendar__note">{{ _('Los stands están abiertos durante todos los días del evento.') }}</p>
+        <div class="is-calendar__stand-list">{% for e in stands %}{{ card(e, stand=true) }}{% endfor %}</div>
+    </section>
+    {% endif %}
+    <p class="is-calendar__empty" data-empty hidden>{{ _('No hay actividades con estos filtros. Prueba otro día, tipo o aula.') }}</p>
+    <p class="is-calendar__note">{{ _('El calendario refleja los horarios publicados. Los turnos adicionales y las indicaciones de cada actividad se pueden consultar en su ficha.') }}</p>
+</div>
+<script src="{{ url_for('static', filename='js/programme.js') }}" defer></script>
+{% else %}
+<p class="programme__empty">{{ _('The programme will be announced soon.') }}</p>
+{% endif %}

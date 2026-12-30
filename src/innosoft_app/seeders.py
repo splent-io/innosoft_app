@@ -15,10 +15,12 @@ from datetime import date
 
 from splent_framework.seeders.BaseSeeder import BaseSeeder
 
+from innosoft_app.content_i18n import import_bundled
+
 from splent_io.splent_feature_about.models import AboutSection
 from splent_io.splent_feature_editions.models import Edition
 from splent_io.splent_feature_editions.services import EditionsService
-from splent_io.splent_feature_legal.models import LegalPage
+from splent_io.splent_feature_legal.seeding import seed_documents
 from splent_io.splent_feature_partners.models import Partner
 from splent_io.splent_feature_settings.services import SettingsService
 from splent_io.splent_feature_team.models import Role, TeamMember
@@ -312,31 +314,74 @@ de publicidad, y no se cede información de navegación a terceros.</p>
 navegador; la parte pública de la web sigue funcionando sin ellas.</p>
 """
 
-LEGAL_PAGES = [
+PRIVACY_EN = """\
+<p><strong>Basic data protection information</strong></p>
+<ul>
+<li><strong>Controller.</strong> The organisers of InnoSoft Days, an event of
+the Configuration Evolution and Management course of the Software Engineering
+degree, University of Seville.</li>
+<li><strong>Purpose.</strong> To answer enquiries sent through the contact
+form, to manage the participation of speakers and sponsors, and to promote the
+event through photographs and videos of its activities.</li>
+<li><strong>Legal basis.</strong> The consent you give by writing through the
+form or by taking part in the activities, and the legitimate interest in
+promoting a public university event.</li>
+<li><strong>Recipients.</strong> Data is not shared with third parties unless
+required by law. Photographs of the activities may be published on this
+website and on the event's social networks.</li>
+<li><strong>Rights.</strong> You can access, rectify and erase your data, and
+have your image removed from the gallery, by writing to
+<a href="mailto:innosoftdays@gmail.com">innosoftdays@gmail.com</a>.</li>
+<li><strong>Further information.</strong> The data protection policy of the
+University of Seville is available at
+<a href="https://www.us.es/proteccion-datos">https://www.us.es/proteccion-datos</a>.</li>
+</ul>
+"""
+
+COOKIES_EN = """\
+<p>This website uses technical cookies only, which are needed to keep the
+session of those who manage the content and to protect the contact form from
+automated submissions. No analytics or advertising cookies are used, and no
+browsing information is shared with third parties.</p>
+<p>You can block or delete cookies in your browser settings; the public part of
+the website keeps working without them.</p>
+"""
+
+LEGAL_DOCUMENTS = [
     {
         "slug": "politica-de-privacidad",
+        "kind": "privacy",
         "title": "Política de privacidad",
-        "content": PRIVACY,
+        "versions": [
+            {
+                "texts": {
+                    "es": ("Política de privacidad", PRIVACY),
+                    "en": ("Privacy policy", PRIVACY_EN),
+                }
+            }
+        ],
     },
-    {"slug": "politica-de-cookies", "title": "Política de cookies", "content": COOKIES},
+    {
+        "slug": "politica-de-cookies",
+        "kind": "cookies",
+        "title": "Política de cookies",
+        "versions": [
+            {
+                "texts": {
+                    "es": ("Política de cookies", COOKIES),
+                    "en": ("Cookie policy", COOKIES_EN),
+                }
+            }
+        ],
+    },
 ]
 
 
 class LegalSeeder(BaseSeeder):
-    replaces = ("splent_io.splent_feature_legal",)
+    replaces = ("splent_io.splent_feature_legal.seeders",)
 
     def run(self):
-        self.seed(
-            [
-                LegalPage(
-                    slug=p["slug"],
-                    title=p["title"],
-                    content=p["content"].strip(),
-                    published=True,
-                )
-                for p in LEGAL_PAGES
-            ]
-        )
+        seed_documents(LEGAL_DOCUMENTS)
 
 
 # ── Settings ───────────────────────────────────────────────────────────────
@@ -423,3 +468,16 @@ class SurveySeeder(BaseSeeder):
                 )
             )
         self.seed(questions)
+
+
+# ── English versions of the seeded content ──────────────────────────────────
+# Keyed by each item's slug, so they land on whatever ids this database gave
+# the items above. See content_i18n.py.
+
+
+# The name is load-bearing. Product seeders run in alphabetical order of their
+# class, and this one must come after the content it translates: an item that
+# does not exist yet is skipped.
+class TranslationsSeeder(BaseSeeder):
+    def run(self):
+        import_bundled()

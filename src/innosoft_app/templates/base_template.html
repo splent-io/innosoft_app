@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ html_lang | default('es') }}">
 
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="App generated with SPLENT (www.splent.io)">
+    <meta name="description" content="{{ site.tagline if site is defined and site else SPLENT_APP }}">
 
     <title>{% block title %}{{ site.name if site is defined and site else SPLENT_APP }}{% endblock %}</title>
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
@@ -28,10 +28,11 @@
 </head>
 
 <body>
+<a class="skip-link" href="#contenido">{{ _('Saltar al contenido') }}</a>
 <div class="wrapper">
 
     <!-- ── Sidebar ─────────────────────────────────────────────────── -->
-    <nav id="sidebar" class="sidebar js-sidebar">
+    <nav id="sidebar" class="sidebar js-sidebar" aria-label="{{ _('Menú de administración') }}">
         <div class="sidebar-content js-simplebar">
 
             <a class="sidebar-brand" href="/">
@@ -46,7 +47,7 @@
 
                 {% if current_user is defined and current_user.is_anonymous %}
 
-                    <li class="sidebar-header">Get started</li>
+                    <li class="sidebar-header">{{ _('Get started') }}</li>
 
                     {% for hook in get_template_hooks("layout.anonymous_sidebar") %}
                         {{ hook() | safe }}
@@ -54,7 +55,7 @@
 
                 {% elif current_user is defined and current_user.is_authenticated %}
 
-                    <li class="sidebar-header">Menu</li>
+                    <li class="sidebar-header">{{ _('Menu') }}</li>
 
                     {% for hook in get_template_hooks("layout.authenticated_sidebar") %}
                         {{ hook() | safe }}
@@ -74,10 +75,11 @@
     <!-- ── Main ────────────────────────────────────────────────────── -->
     <div class="main">
 
-        <nav class="navbar navbar-expand navbar-light navbar-bg topbar">
-            <a class="sidebar-toggle js-sidebar-toggle">
-                <i class="hamburger align-self-center"></i>
-            </a>
+        <nav class="navbar navbar-expand navbar-light navbar-bg topbar" aria-label="{{ _('Barra superior') }}">
+            {# A button, not an <a> without href: reachable with the keyboard. #}
+            <button type="button" class="sidebar-toggle js-sidebar-toggle" aria-controls="sidebar" aria-label="{{ _('Mostrar u ocultar el menú') }}">
+                <i class="hamburger align-self-center" aria-hidden="true"></i>
+            </button>
 
             {# WordPress keeps the site itself one click away from the toolbar,
                so the operator always sees what the visitors see. #}
@@ -117,7 +119,7 @@
             </div>
         </nav>
 
-        <main class="content">
+        <main class="content" id="contenido" tabindex="-1">
             <div class="container p-0">
 
                 {% block breadcrumb %}{% endblock %}

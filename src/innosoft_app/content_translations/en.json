@@ -1,0 +1,330 @@
+{
+  "edition": {
+    "innosoft-days-xiv": {
+      "venue": "ETSII, University of Seville",
+      "summary": "Three days of talks, workshops and competitions at ETSII, University of Seville.",
+      "description": "<p>The 14th edition of InnoSoft Days will take place from 16 to 18 November\n2026 at ETSII, University of Seville. The programme will be published here as\nspeakers and activities are confirmed.</p>\n"
+    },
+    "innosoft-days-xiii": {
+      "venue": "ETSII, University of Seville",
+      "summary": "Three days of talks, workshops and competitions at ETSII.",
+      "description": "<p>The 13th edition of InnoSoft Days took place from 3 to 6 November 2025 at\nthe School of Computer Engineering (ETSII) of the University of Seville, with\ntwo on-site days (Tuesday 4 and Thursday 6) and a week of online eSports.</p>\n<p>Talks by NTT Data, Indra and CaixaBank Tech, the lecture by Andreas Zeller\n(CISPA), workshops, tournaments, an escape room, a game jam, a gymkhana and\nthe sustainability challenge completed a programme of 23 activities.</p>\n"
+    }
+  },
+  "about": {
+    "contacto": {
+      "title": "How to get in touch",
+      "content": "<p>Write to us through the <a href=\"/contact\">contact form</a>, at\n<a href=\"mailto:innosoftdays@gmail.com\">innosoftdays@gmail.com</a> or, if you\nprefer, on any of our social networks. If you want to propose a talk or a\nworkshop, or sponsor the next edition, that is the way to do it.</p>"
+    },
+    "valores": {
+      "title": "Core values",
+      "content": "<ul>\n<li>Collaboration</li>\n<li>Innovation</li>\n<li>Equality</li>\n<li>Learning</li>\n<li>Sustainability</li>\n<li>Creativity</li>\n</ul>"
+    },
+    "donde-estamos": {
+      "title": "Where are we?",
+      "content": "<h3>School of Computer Engineering (ETSII)</h3>\n<p>Av. Reina Mercedes s/n, 41012 Seville</p>\n<p><a href=\"https://maps.google.com/maps?q=Escuela%20T%C3%A9cnica%20Superior%20de%20Ingenier%C3%ADa%20Inform%C3%A1tica%2CAv.%20de%20la%20Reina%20Mercedes%2C%20s%2Fn%2C%2041012%20Sevilla&amp;t=m&amp;z=17\">View on Google Maps</a></p>"
+    },
+    "que-son": {
+      "title": "What are the InnoSoft Days?",
+      "content": "<p>InnoSoft Days is an annual event held at the University of Seville and\norganised by students of the Software Engineering degree. Now in its 14th\nedition, the event is part of the Configuration Evolution and Management\ncourse, in which every student plays a key role in its success.</p>\n\n<p>Organising InnoSoft Days involves many tasks, from coordinating the event to\nmanaging social media, finding sponsors and speakers, and much more. At its\nheart, InnoSoft Days is an event created by and for students, one that fosters\npersonal and professional growth through hands-on experience and a firm\ncommitment to the future of computing and its impact on the world.</p>"
+    }
+  },
+  "role": {
+    "ponentes": {
+      "name": "Speakers"
+    },
+    "organizacion": {
+      "name": "Organisation"
+    },
+    "organizacion-xi": {
+      "name": "Organisation"
+    },
+    "organizacion-xii": {
+      "name": "Organisation"
+    },
+    "ponentes-v": {
+      "name": "Speakers"
+    },
+    "ponentes-vi": {
+      "name": "Speakers"
+    },
+    "ponentes-vii": {
+      "name": "Speakers"
+    },
+    "ponentes-viii": {
+      "name": "Speakers"
+    },
+    "ponentes-ix": {
+      "name": "Speakers"
+    },
+    "ponentes-x": {
+      "name": "Speakers"
+    },
+    "ponentes-xi": {
+      "name": "Speakers"
+    },
+    "ponentes-xii": {
+      "name": "Speakers"
+    },
+    "ponentes-xiii": {
+      "name": "Speakers"
+    }
+  },
+  "setting": {
+    "contact_success_message": {
+      "value": "Thank you, we will reply as soon as possible."
+    },
+    "partners_title": {
+      "value": "Sponsors and partners"
+    }
+  },
+  "survey": {
+    "cuestionario-de-calidad": {
+      "title": "Quality questionnaire",
+      "intro": "<p>Tell us about your experience and how we can improve our event for the following years. The purpose of this questionnaire is to assess the satisfaction of attendees of the events that made up the InnoSoft Days 2025. The responses will be treated confidentially and will be used to improve future editions of the event.</p>",
+      "thank_you": "<p>Thank you for your feedback. It helps us improve every edition.</p>"
+    }
+  },
+  "question": {
+    "cuestionario-de-calidad:1": {
+      "section": "General Organization",
+      "prompt": "The information provided before the event was clear and sufficient.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:2": {
+      "section": "General Organization",
+      "prompt": "Registration and access to the activities were easy and well organized.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:3": {
+      "section": "General Organization",
+      "prompt": "The schedules and locations of the activities were appropriate.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:4": {
+      "section": "General Organization",
+      "prompt": "Communication during the event (email, social media, website, signage) was effective.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:5": {
+      "section": "General Organization",
+      "prompt": "Overall, I found the organization of the event satisfactory.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:6": {
+      "section": "Activities and Content",
+      "prompt": "The workshops offered were interesting and useful.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:7": {
+      "section": "Activities and Content",
+      "prompt": "The talks/lectures conveyed relevant information appropriately.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:8": {
+      "section": "Activities and Content",
+      "prompt": "The recreational activities were fun and well organized.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:9": {
+      "section": "Activities and Content",
+      "prompt": "The duration of the activities was appropriate.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:10": {
+      "section": "Activities and Content",
+      "prompt": "I learned new things during the event.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:11": {
+      "section": "Activities and Content",
+      "prompt": "The topics covered were interesting and relevant to my field of study.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:12": {
+      "section": "Facilities and Resources",
+      "prompt": "The spaces where the activities took place were suitable.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:13": {
+      "section": "Facilities and Resources",
+      "prompt": "The signage within the venue made it easy to find my way around.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:14": {
+      "section": "Experience and Atmosphere",
+      "prompt": "Throughout the event, there was a positive and collaborative atmosphere.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:15": {
+      "section": "Experience and Atmosphere",
+      "prompt": "I felt welcomed during the activities.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:16": {
+      "section": "Experience and Atmosphere",
+      "prompt": "The event encouraged interaction among participants.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:17": {
+      "section": "Experience and Atmosphere",
+      "prompt": "The overall atmosphere fostered learning and creativity.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:18": {
+      "section": "Experience and Atmosphere",
+      "prompt": "I felt motivated to actively participate in the activities.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:19": {
+      "section": "Overall Satisfaction",
+      "prompt": "The event met my expectations.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:20": {
+      "section": "Overall Satisfaction",
+      "prompt": "I was able to understand or reaffirm aspects of society related to my field of knowledge.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:21": {
+      "section": "Overall Satisfaction",
+      "prompt": "I would recommend participating in future editions of InnoSoft Days.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:22": {
+      "section": "Overall Satisfaction",
+      "prompt": "Overall, I am satisfied with the experience I had during the event.",
+      "options": {
+        "min": 0,
+        "max": 5,
+        "min_label": "Strongly disagree",
+        "max_label": "Strongly agree"
+      }
+    },
+    "cuestionario-de-calidad:23": {
+      "section": "Final Comments and Suggestions",
+      "prompt": "Which events did you attend?"
+    },
+    "cuestionario-de-calidad:24": {
+      "section": "Final Comments and Suggestions",
+      "prompt": "What things would you improve for future editions?"
+    },
+    "cuestionario-de-calidad:25": {
+      "section": "Final Comments and Suggestions",
+      "prompt": "What was your favorite event?"
+    },
+    "cuestionario-de-calidad:26": {
+      "section": "Final Comments and Suggestions",
+      "prompt": "What activity would you have liked to see included in the event?"
+    },
+    "cuestionario-de-calidad:27": {
+      "section": "Final Comments and Suggestions",
+      "prompt": "Did you find the prize distribution appropriate? What would you change?"
+    }
+  }
+}

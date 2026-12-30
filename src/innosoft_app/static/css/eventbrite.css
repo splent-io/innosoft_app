@@ -1,0 +1,29 @@
+.cms-public .eventbrite-button {
+    background: #1E63BD;
+    color: #fff;
+    text-decoration: none;
+    max-width: 100%;
+    white-space: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    transition: background-color .25s ease, color .25s ease,
+                transform .15s ease, box-shadow .15s ease;
+}
+.eventbrite-button__logo { width: 1.1rem; height: 1.35rem; flex-shrink: 0; }
+.cms-public .event-detail .prose .eventbrite-button {
+    display: flex;
+    width: fit-content;
+    margin-top: .75rem;
+    margin-left: auto;
+}
+.cms-public .eventbrite-button:hover,
+.cms-public .eventbrite-button:focus-visible {
+    background: #F05537;
+    color: #0B1320;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cms-public .eventbrite-button { transition: none; }
+}

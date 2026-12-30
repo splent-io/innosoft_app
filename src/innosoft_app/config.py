@@ -10,10 +10,15 @@ Hierarchy (later layers win):
   3. Feature inject_config() calls
 """
 
+from flask_babel import lazy_gettext as _l
 from splent_framework.configuration.default_config import (
     DevelopmentConfig as BaseDev,
-    TestingConfig as BaseTest,
+)
+from splent_framework.configuration.default_config import (
     ProductionConfig as BaseProd,
+)
+from splent_framework.configuration.default_config import (
+    TestingConfig as BaseTest,
 )
 
 
@@ -26,9 +31,18 @@ class _SiteConfig:
     """
 
     SITE_NAME = "InnoSoft Days"
+    # Texts a reader sees are lazy: the theme prints them as it finds them, so
+    # the language is settled at render time against the product's catalog
+    # (src/innosoft_app/translations). The msgid is the Spanish text, the
+    # site's primary language.
+    #
+    # The tagline is a setting of the theme, a plain string with a text for
+    # each language.
     SITE_TAGLINE = (
-        "Tres días de charlas, talleres y competiciones en la ETSII, "
+        "es:Tres días de charlas, talleres y competiciones en la ETSII, "
         "Universidad de Sevilla."
+        "|en:Three days of talks, workshops and competitions at ETSII, "
+        "University of Seville."
     )
     # No SITE_NAV: the main navigation is composed from the INSTALLED features
     # (each declares its entry via register_nav_item) and tuned in the admin
@@ -44,35 +58,47 @@ class _SiteConfig:
             "href": "https://www.linkedin.com/company/innosoft-days/",
         },
     ]
-    SITE_LOGO = "img/innosoft-logo.png"
+    # The header shows the logo at SITE_LOGO_SIZE px (40 by default, editable
+    # in the admin). A 160 px copy covers up to 80 px on a 2x screen; the
+    # 400 px original weighed 118 KB on every page. img/innosoft-logo.png
+    # stays as the source.
+    SITE_LOGO = "img/innosoft-logo-160.png"
     # The headline moment (edition, dates, venue, countdown, registration)
     # is content, not config: the editions feature owns the homepage hero
     # from the edition flagged as current in the admin. Likewise sponsors
     # (partners feature) and the photo strip (media feature). What stays
     # here is brand copy that does not change from one edition to the next.
     SITE_HERO_ACTIONS = [
-        {"label": "Quiénes somos", "href": "/about", "class": "btn-ghost"},
+        {"label": _l("Quiénes somos"), "href": "/about", "class": "btn-ghost"},
     ]
-    SITE_HIGHLIGHTS_TITLE = "¿Por qué asistir?"
+    SITE_HIGHLIGHTS_TITLE = _l("¿Por qué asistir?")
+    SITE_SPONSORS_TITLE = _l("Patrocinadores")
+    SITE_GALLERY_TITLE = _l("Galería")
     SITE_HIGHLIGHTS = [
         {
-            "title": "Charlas",
-            "text": "Ponentes de referencia de la industria y la academia.",
-        },
-        {"title": "Talleres", "text": "Aprende haciendo, con tecnologías punteras."},
-        {
-            "title": "Competiciones",
-            "text": "Retos, torneos y premios para todos los niveles.",
+            "title": _l("Charlas"),
+            "text": _l("Ponentes de referencia de la industria y la academia."),
         },
         {
-            "title": "Networking",
-            "text": "Conoce a gente con tu misma pasión por el software.",
+            "title": _l("Talleres"),
+            "text": _l("Aprende haciendo, con tecnologías punteras."),
+        },
+        {
+            "title": _l("Competiciones"),
+            "text": _l("Retos, torneos y premios para todos los niveles."),
+        },
+        {
+            "title": _l("Networking"),
+            "text": _l("Conoce a gente con tu misma pasión por el software."),
         },
     ]
     SITE_CTA = {
-        "title": "¿Quieres participar?",
-        "text": "Propón una charla o un taller, patrocina la próxima edición o simplemente cuéntanos qué te gustaría ver.",
-        "button": "Escríbenos",
+        "title": _l("¿Quieres participar?"),
+        "text": _l(
+            "Propón una charla o un taller, patrocina la próxima edición o "
+            "simplemente cuéntanos qué te gustaría ver."
+        ),
+        "button": _l("¡Escríbenos!"),
         "href": "/contact",
     }
 

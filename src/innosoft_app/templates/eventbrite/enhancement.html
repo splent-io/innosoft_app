@@ -1,0 +1,6 @@
+<template id="eventbrite-button-template">
+    {% with registration_url='#' %}
+        {% include 'eventbrite/button.html' %}
+    {% endwith %}
+</template>
+<script src="{{ url_for('static', filename='js/eventbrite.js') }}" defer></script>

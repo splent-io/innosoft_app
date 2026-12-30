@@ -2,6 +2,8 @@
 
 The website of the InnoSoft Days, with its editions, events, team and partners. Derived from the `cms_spl` product line.
 
+If you join the team that runs it, start with [RELEVO.md](RELEVO.md), in Spanish.
+
 ## Try it on your computer
 
 You need Docker, Git and Make. On Windows, run everything inside WSL.
