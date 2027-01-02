@@ -11,7 +11,7 @@ x-required:
     set it in .env}
 services:
   innosoft_app_web_deploy:
-    image: ${SPLENT_IMAGE:-git.splent.io/splent-io/innosoft_app:stable}
+    image: ${SPLENT_IMAGE:-innosoft_app:0.2.1}
     container_name: innosoft_app_web_deploy
     env_file:
     - .env
@@ -45,6 +45,11 @@ services:
       timeout: 5s
       retries: 3
       start_period: 180s
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.innosoft_app.prod
+      args:
+        SPLENT_FORGE_HOST: git.splent.io
   innosoft_app_db_deploy:
     image: mariadb:11.4.13@sha256:d1891ede5a559f1086f55053bb8cc1569b0298338c4d72d71725a7f74f6ba620
     container_name: innosoft_app_db_deploy
@@ -72,8 +77,8 @@ services:
     pull_policy: build
     restart: always
     ports:
-    - ${NGINX_BIND_HOST:-0.0.0.0}:${NGINX_HTTP_HOST_PORT}:80
-    - ${NGINX_BIND_HOST:-0.0.0.0}:${NGINX_HTTPS_HOST_PORT}:443
+    - ${NGINX_BIND_HOST}:${NGINX_HTTP_HOST_PORT}:80
+    - ${NGINX_BIND_HOST}:${NGINX_HTTPS_HOST_PORT}:443
     volumes:
     - letsencrypt:/etc/letsencrypt:ro
     - certbot_webroot:/var/www/certbot:ro
@@ -83,10 +88,15 @@ services:
     - NGINX_UPSTREAM_PORT=${NGINX_UPSTREAM_PORT}
     - NGINX_SERVER_NAME=${NGINX_SERVER_NAME}
     - NGINX_REDIRECT_SERVER_NAMES=${NGINX_REDIRECT_SERVER_NAMES:-}
-    - NGINX_TRUSTED_PROXY_CIDRS=${NGINX_TRUSTED_PROXY_CIDRS:-}
-    - NGINX_AUTH_RATE_LIMIT=${NGINX_AUTH_RATE_LIMIT:-60r/m}
-    - NGINX_AUTH_RATE_BURST=${NGINX_AUTH_RATE_BURST:-30}
-    - NGINX_LONG_REQUEST_TIMEOUT=${NGINX_LONG_REQUEST_TIMEOUT:-600s}
+    - NGINX_TRUSTED_PROXY_CIDRS=${NGINX_TRUSTED_PROXY_CIDRS}
+    - NGINX_AUTH_RATE_LIMIT=${NGINX_AUTH_RATE_LIMIT}
+    - NGINX_AUTH_RATE_BURST=${NGINX_AUTH_RATE_BURST}
+    - NGINX_LONG_REQUEST_TIMEOUT=${NGINX_LONG_REQUEST_TIMEOUT}
+    - NGINX_EXPOSURE=${NGINX_EXPOSURE}
+    - NGINX_MAX_BODY_SIZE=${NGINX_MAX_BODY_SIZE}
+    - NGINX_GUARD_FORMS=${NGINX_GUARD_FORMS}
+    - NGINX_GUARDED_PATHS=${NGINX_GUARDED_PATHS}
+    - NGINX_LONG_REQUEST_PATHS=${NGINX_LONG_REQUEST_PATHS}
     healthcheck:
       test:
       - CMD

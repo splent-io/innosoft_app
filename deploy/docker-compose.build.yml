@@ -1,9 +1,0 @@
-services:
-  innosoft_app_web_deploy:
-    image: innosoft_app:0.2.1
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.innosoft_app.prod
-      args:
-        SPLENT_FORGE_HOST: git.splent.io
-    pull_policy: build

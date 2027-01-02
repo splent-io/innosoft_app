@@ -162,16 +162,15 @@ log_format splent '$remote_addr - $remote_user [$time_local] '
                   'request_id=$splent_request_id peer=$realip_remote_addr '
                   'request_time=$request_time upstream_time=$upstream_response_time';
 
-# ── Rate limit on the account forms ───────────────────────────────────────
+# ── Rate limit on the guarded forms ───────────────────────────────────────
 #
-# Signing in, asking for a reset link, signing up and drawing a captcha are
-# what a script hammers, and every one of them costs a password hash, a
-# mail or an image. This is the coarse limit at the door, per client
-# address, so a flood never reaches the app; the app's own throttle still
-# counts the failures per account. NGINX_AUTH_RATE_LIMIT is the sustained
-# rate (nginx's r/s or r/m) and NGINX_AUTH_RATE_BURST how many requests
-# above it are answered at once before the 429s start. The defaults let a
-# classroom behind one NAT address sign up together.
+# What a script hammers, the views the features of the product mark as
+# guarded. This is the coarse limit at the door, per client address, so a
+# flood never reaches the app, which still counts the failures per account.
+# NGINX_AUTH_RATE_LIMIT is the sustained rate (nginx's r/s or r/m) and
+# NGINX_AUTH_RATE_BURST how many requests above it are answered at once
+# before the 429s start. The defaults let a classroom behind one NAT
+# address sign up together.
 limit_req_zone $binary_remote_addr zone=splent_auth:10m rate=${NGINX_AUTH_RATE_LIMIT};
 
 # WebSocket upgrade for the development reloader, and a plain close for
@@ -252,7 +251,7 @@ server {
     resolver_timeout 5s;
     set $splent_upstream ${NGINX_UPSTREAM_HOST}:${NGINX_UPSTREAM_PORT};
 
-    client_max_body_size 256M;
+    client_max_body_size ${NGINX_MAX_BODY_SIZE};
 
     # Hardening headers, and the request id back to the browser. "always"
     # makes nginx attach them to every response, including error pages.
@@ -312,30 +311,15 @@ server {
     # See locations/protected-files.conf.example for a worked example.
     include /etc/nginx/conf.d/locations/*.conf;
 
-    # The account forms of auth, reset, signup and the captcha features,
-    # under the limit declared above.
-    location ~ ^/(?:login|signup|reset/forgot|captcha)(?:/|$) {
-        limit_req zone=splent_auth burst=${NGINX_AUTH_RATE_BURST} nodelay;
-        proxy_pass http://$splent_upstream;
-    }
+    # The forms of NGINX_GUARDED_PATHS, under the limit declared above.
+    # 17-splent-options.sh writes it, empty when NGINX_GUARD_FORMS is false.
+    include /etc/nginx/options/guarded-forms.conf;
 
-    # What still runs inside the request for minutes: publishing to Zenodo
-    # (the upload wizard, metadata edits, a new version, sync and retry,
-    # and their API twins) and building a dataset's ZIP, or every dataset's,
-    # before the first byte is sent. Zenodo bounds each of its calls, not a
-    # publication, and with its defaults a first publication can wait about
-    # four minutes and a new version close to six (see zenodo's README), so
-    # 120 s cut them short and left a DOI minted on Zenodo that the hub
-    # never stored. NGINX_LONG_REQUEST_TIMEOUT applies to these addresses
-    # only; keep the worker's timeout (GUNICORN_TIMEOUT) a little above it,
-    # so nginx gives up first and the worker still records what Zenodo
-    # answered. Everything else keeps 120 s. Until publications run as
-    # background jobs this is the stopgap.
-    location ~ ^/(?:datasets/upload|dataset/edit/\d+|dataset/\d+/new-version|datasets/(?:retry-)?sync/\d+|api/v1/datasets/\d+/(?:publish|new-version)|datasets/download/(?:\d+|all))/?$ {
-        proxy_read_timeout ${NGINX_LONG_REQUEST_TIMEOUT};
-        proxy_send_timeout ${NGINX_LONG_REQUEST_TIMEOUT};
-        proxy_pass http://$splent_upstream;
-    }
+    # What runs inside the request for minutes: the views of
+    # NGINX_LONG_REQUEST_PATHS, under NGINX_LONG_REQUEST_TIMEOUT. That is less
+    # than the product's gunicorn timeout, so nginx gives up first and the
+    # worker still records what it was doing. Everything else keeps 120 s.
+    include /etc/nginx/options/long-requests.conf;
 
     location / {
         proxy_pass http://$splent_upstream;

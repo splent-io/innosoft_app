@@ -196,7 +196,7 @@
       }
     },
     "splent_feature_nginx": {
-      "entry": "splent_io/splent_feature_nginx@v1.7.2",
+      "entry": "splent_io/splent_feature_nginx@v1.8.0",
       "extensible": {
         "services": [],
         "templates": [],
@@ -213,6 +213,75 @@
           "default": 1,
           "min": 0,
           "help": "The proxies the app trusts for X-Forwarded-*: 1, nginx, whether nginx is the edge or sits behind a TLS terminator."
+        },
+        "NGINX_EXPOSURE": {
+          "type": "enum",
+          "bind": "derivation",
+          "default": "edge",
+          "help": "Where nginx stands: edge takes the visitors itself, behind_proxy gets them from a TLS terminator, which NGINX_TRUSTED_PROXY_CIDRS then has to name.",
+          "choices": [
+            "edge",
+            "behind_proxy"
+          ],
+          "uvl": true
+        },
+        "NGINX_TRUSTED_PROXY_CIDRS": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "",
+          "help": "The proxies allowed to set X-Forwarded-Proto, X-Request-ID and the client, separated by spaces. Empty trusts none, right at the edge. Behind a TLS terminator on the host it is the docker range it arrives from, usually 172.16.0.0/12."
+        },
+        "NGINX_BIND_HOST": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "0.0.0.0",
+          "help": "Host interface the ports are published on: 127.0.0.1 behind a TLS terminator on the host, so it is the only way in."
+        },
+        "NGINX_MAX_BODY_SIZE": {
+          "type": "size",
+          "bind": "derivation",
+          "help": "Largest request nginx takes, as 256M or 2G. Left out, it is the largest size a feature of the product accepts.",
+          "front": "request_limit"
+        },
+        "NGINX_GUARD_FORMS": {
+          "type": "bool",
+          "bind": "derivation",
+          "default": true,
+          "help": "Whether the forms the features mark as guarded are limited per client address, at NGINX_AUTH_RATE_LIMIT.",
+          "uvl": true
+        },
+        "NGINX_GUARDED_PATHS": {
+          "type": "list",
+          "bind": "derivation",
+          "help": "Paths of the guarded forms, as regular expressions without the first slash. The ones of the features are added.",
+          "front": "guarded_form"
+        },
+        "NGINX_LONG_REQUEST_PATHS": {
+          "type": "list",
+          "bind": "derivation",
+          "help": "Paths that get NGINX_LONG_REQUEST_TIMEOUT instead of 120 s, as regular expressions without the first slash. The ones of the features are added.",
+          "front": "long_request"
+        },
+        "NGINX_AUTH_RATE_LIMIT": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "60r/m",
+          "pattern": "[1-9][0-9]*r/[sm]",
+          "help": "Sustained rate per client address on the guarded forms, as 60r/m or 2r/s."
+        },
+        "NGINX_AUTH_RATE_BURST": {
+          "type": "int",
+          "bind": "deploy",
+          "default": 30,
+          "min": 0,
+          "help": "Requests above that rate served at once before the 429s."
+        },
+        "NGINX_LONG_REQUEST_TIMEOUT": {
+          "type": "str",
+          "bind": "deploy",
+          "default": "600s",
+          "pattern": "[1-9][0-9]*s",
+          "help": "Read timeout of the long requests. Keep GUNICORN_TIMEOUT a little above it."
         }
       }
     },
@@ -465,7 +534,7 @@
       }
     },
     "splent_feature_media": {
-      "entry": "splent_io/splent_feature_media@v0.17.1",
+      "entry": "splent_io/splent_feature_media@v0.18.0",
       "extensible": {
         "services": [
           "MediaService"
@@ -541,7 +610,8 @@
           "type": "size",
           "bind": "deploy",
           "default": 104857600,
-          "help": "Largest file the library accepts, as 100M, 1G or a number of bytes. 0 means no limit."
+          "help": "Largest file the library accepts, as 100M, 1G or a number of bytes. 0 means no limit.",
+          "front": "request_size"
         },
         "PROTECTED_UPLOADS_DIR": {
           "type": "str",
@@ -925,7 +995,7 @@
       }
     },
     "splent_feature_auth": {
-      "entry": "splent_io/splent_feature_auth@v1.30.2",
+      "entry": "splent_io/splent_feature_auth@v1.31.0",
       "extensible": {
         "services": [
           "AuthenticationService",

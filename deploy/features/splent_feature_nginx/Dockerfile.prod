@@ -14,7 +14,10 @@ COPY nginx/docker-entrypoint.d/15-splent-trusted-proxies.sh /docker-entrypoint.d
 # Writes the server that redirects NGINX_REDIRECT_SERVER_NAMES to the
 # canonical name. Without it the templates include an empty directory.
 COPY nginx/docker-entrypoint.d/16-splent-redirects.sh /docker-entrypoint.d/16-splent-redirects.sh
+# Writes the guarded forms and the long requests of the product.
+COPY nginx/docker-entrypoint.d/17-splent-options.sh /docker-entrypoint.d/17-splent-options.sh
 RUN chmod +x /docker-entrypoint.d/15-splent-trusted-proxies.sh \
         /docker-entrypoint.d/16-splent-redirects.sh \
+        /docker-entrypoint.d/17-splent-options.sh \
     && mkdir -p /etc/nginx/trusted_proxies /etc/nginx/redirects \
     && touch /etc/nginx/trusted_proxies/trusted.conf /etc/nginx/trusted_proxies/realip.conf

@@ -23,7 +23,7 @@ core = [
 
 [tool.splent]
 cli_version = "1.96.1"
-line = "cms_spl@1.1.1"
+line = "cms_spl@1.2.0"
 select = [
     "session_redis",
     "nginx",

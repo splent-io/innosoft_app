@@ -7,7 +7,7 @@
 #                   the canonical name is the first of NGINX_SERVER_NAME.
 #
 # NGINX_REDIRECT_SERVER_NAMES holds names separated by spaces or commas,
-# for example "uvlhub.io old.uvlhub.io", and is empty by default. Empty
+# for example "example.org old.example.org", and is empty by default. Empty
 # means the file stays empty and every other name gets the default server.
 # A name with anything but letters, digits, dots, dashes and a leading
 # "*." stops the container, and so does a canonical name nginx would read

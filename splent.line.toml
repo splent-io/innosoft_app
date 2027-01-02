@@ -2,7 +2,7 @@
 
 [line]
 name = "cms_spl"
-version = "1.1.1"
+version = "1.2.0"
 date = "2026-12-30"
 repository = "splent-io/splent_spl_cms"
 
@@ -14,8 +14,8 @@ file = "cms_spl.uvl"
 
 [runtime]
 gunicorn = ">=23,<24"
-splent_framework = "1.47.0"
-splent_cli = "1.96.1"
+splent_framework = "1.48.0"
+splent_cli = "1.97.0"
 
 [features.edition_staff]
 package = "splent_io/splent_feature_edition_staff"
@@ -61,7 +61,7 @@ version = "v1.3.2"
 
 [features.signup]
 package = "splent_io/splent_feature_signup"
-version = "v0.7.1"
+version = "v0.8.0"
 
 [features.skin_arcade]
 package = "splent_io/splent_feature_skin_arcade"
@@ -80,7 +80,7 @@ needs = [
 
 [features.nginx]
 package = "splent_io/splent_feature_nginx"
-version = "v1.7.2"
+version = "v1.8.0"
 
 [features.wordpress_import]
 package = "splent_io/splent_feature_wordpress_import"
@@ -162,7 +162,7 @@ needs = [
 
 [features.media]
 package = "splent_io/splent_feature_media"
-version = "v0.17.1"
+version = "v0.18.0"
 
 [features.comments]
 package = "splent_io/splent_feature_comments"
@@ -214,7 +214,7 @@ always = true
 
 [features.auth]
 package = "splent_io/splent_feature_auth"
-version = "v1.30.2"
+version = "v1.31.0"
 always = true
 
 [features.admin]
